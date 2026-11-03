@@ -1,0 +1,19 @@
+GDIF.ZMMT0010에 창고이동(311)로 데이터 INSERT 됐을때
+TO창고가 부적합창고(1910, 2910, 3910)일 경우 QMS에서 가로챔 (CHK_QMS 로직 실행)
+
+PKG_MMTXNJOB 
+
+불량창고 이동로직 : PKG_MM20400.MOVE_IN_OUT_TXN
+> 여기서 MM4092(사업부간 이동), MM4093(창고간 이동) 으로 INSERT
+
+GDIF.IMM4070_P INTERFACE_NO를 ZMM0010
+
+
+JOB에서 SP_GDIF_TO_ERM.if_gdif_to_erm 실행
+-> gdif.imm4070_r 에서 sysadm.imm4070_r 로 INSERT
+
+
+
+
+
+
