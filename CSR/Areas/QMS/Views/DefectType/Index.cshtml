@@ -1,0 +1,146 @@
+@model List<DefectType>
+
+@{
+    ViewData["Title"] = "불량유형 조회";
+
+    var level1 = Model ?? new List<DefectType>();
+    var level2 = level1.SelectMany(m => m.Children ?? new List<DefectType>()).ToList();
+    var level3 = level2.SelectMany(m => m.Children ?? new List<DefectType>()).ToList();
+}
+
+<partial name="_PageTitlePartial" />
+
+<div class="card search-area">
+    <form asp-action="Index" method="get">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-3 col-xl-2">
+                    <label class="form-label fw-bold">법인코드</label>
+                    <input type="text" name="corCd" value="@ViewData["CorCd"]" class="form-control" maxlength="5" />
+                </div>
+                <div class="col-12 col-md-5 col-xl-4">
+                    <label class="form-label fw-bold">불량유형코드/명</label>
+                    <input type="text" name="searchValue" value="@ViewData["SearchValue"]" class="form-control" maxlength="50" />
+                    <small class="text-muted">검색 시 일치하는 항목과 그 상위(대/중분류) 경로만 표시됩니다.</small>
+                </div>
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+                <button type="submit" class="btn btn-primary search-btn px-3">검색</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="row mt-3 g-3 defect-type-columns">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                대분류
+                <a asp-action="Create" asp-route-corCd="@ViewData["CorCd"]" class="btn btn-sm btn-outline-primary">+ 대분류 추가</a>
+            </div>
+            <ul class="list-group list-group-flush level-list" id="level1List">
+                @foreach (var l1 in level1)
+                {
+                    <li class="list-group-item level1-item d-flex justify-content-between align-items-center" data-id="@l1.DEFECT_CLASS_ID">
+                        <span class="flex-grow-1">
+                            <span class="text-muted me-2">@l1.DEFECT_CLASS_CD</span>@l1.DEFECT_CLASS_NAME
+                            <span class="badge @(l1.USE_FLAG == "Y" ? "bg-primary" : "bg-secondary")">@(l1.USE_FLAG == "Y" ? "사용" : "미사용")</span>
+                        </span>
+                        <a asp-action="Create" asp-route-parentId="@l1.DEFECT_CLASS_ID" class="btn btn-sm btn-outline-secondary ms-2" onclick="event.stopPropagation();" title="하위(중분류) 추가">+</a>
+                    </li>
+                }
+                @if (!level1.Any())
+                {
+                    <li class="list-group-item text-muted">데이터가 없습니다.</li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">중분류</div>
+            <ul class="list-group list-group-flush level-list" id="level2List">
+                <li class="list-group-item text-muted placeholder-item" id="level2Placeholder">대분류를 선택하세요.</li>
+                @foreach (var l2 in level2)
+                {
+                    <li class="list-group-item level2-item d-none d-flex justify-content-between align-items-center" data-id="@l2.DEFECT_CLASS_ID" data-parent-id="@l2.PARENT_CLASS_ID">
+                        <span class="flex-grow-1">
+                            <span class="text-muted me-2">@l2.DEFECT_CLASS_CD</span>@l2.DEFECT_CLASS_NAME
+                            <span class="badge @(l2.USE_FLAG == "Y" ? "bg-primary" : "bg-secondary")">@(l2.USE_FLAG == "Y" ? "사용" : "미사용")</span>
+                        </span>
+                        <a asp-action="Create" asp-route-parentId="@l2.DEFECT_CLASS_ID" class="btn btn-sm btn-outline-secondary ms-2" onclick="event.stopPropagation();" title="하위(소분류) 추가">+</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">소분류</div>
+            <ul class="list-group list-group-flush level-list" id="level3List">
+                <li class="list-group-item text-muted placeholder-item" id="level3Placeholder">중분류를 선택하세요.</li>
+                @foreach (var l3 in level3)
+                {
+                    <li class="list-group-item level3-item d-none" data-id="@l3.DEFECT_CLASS_ID" data-parent-id="@l3.PARENT_CLASS_ID">
+                        <span class="text-muted me-2">@l3.DEFECT_CLASS_CD</span>@l3.DEFECT_CLASS_NAME
+                        <span class="badge float-end @(l3.USE_FLAG == "Y" ? "bg-primary" : "bg-secondary")">@(l3.USE_FLAG == "Y" ? "사용" : "미사용")</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .defect-type-columns .level-list {
+            max-height: 520px;
+            overflow-y: auto;
+        }
+        .defect-type-columns .list-group-item {
+            cursor: pointer;
+        }
+        .defect-type-columns .list-group-item.placeholder-item {
+            cursor: default;
+        }
+        .defect-type-columns .list-group-item.active {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        .defect-type-columns .list-group-item.active .text-muted {
+            color: #e9ecef !important;
+        }
+    </style>
+
+    <script>
+        $(function () {
+            function togglePlaceholder(listSelector, placeholderSelector) {
+                var hasVisible = $(listSelector + ' > li').not('.d-none, .placeholder-item').length > 0;
+                $(placeholderSelector).toggleClass('d-none', hasVisible);
+            }
+
+            $('#level1List').on('click', '.level1-item', function () {
+                $('.level1-item').removeClass('active');
+                $(this).addClass('active');
+                var id = $(this).data('id').toString();
+
+                $('.level2-item').addClass('d-none').removeClass('active');
+                $('.level2-item[data-parent-id="' + id + '"]').removeClass('d-none');
+                togglePlaceholder('#level2List', '#level2Placeholder');
+
+                $('.level3-item').addClass('d-none').removeClass('active');
+                $('#level3Placeholder').removeClass('d-none').text('중분류를 선택하세요.');
+            });
+
+            $('#level2List').on('click', '.level2-item', function () {
+                $('.level2-item').removeClass('active');
+                $(this).addClass('active');
+                var id = $(this).data('id').toString();
+
+                $('.level3-item').addClass('d-none').removeClass('active');
+                $('.level3-item[data-parent-id="' + id + '"]').removeClass('d-none');
+                togglePlaceholder('#level3List', '#level3Placeholder');
+            });
+        });
+    </script>
+}

@@ -1,0 +1,109 @@
+@model PagedResult<PartInfo>
+
+@{
+    ViewData["Title"] = "품번 조회";
+}
+
+<partial name="_PageTitlePartial" />
+
+<div class="card search-area">
+    <form asp-action="Index" method="get">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">법인코드</label>
+                    <input type="text" name="corCd" value="@ViewData["CorCd"]" class="form-control" maxlength="10" />
+                </div>
+                <div class="col-12 col-md-3 col-xl-2">
+                    <label class="form-label fw-bold">품번</label>
+                    <input type="text" name="partNo" value="@ViewData["PartNo"]" class="form-control" maxlength="50" />
+                </div>
+                <div class="col-12 col-md-3 col-xl-2">
+                    <label class="form-label fw-bold">기술품번</label>
+                    <input type="text" name="ePartNo" value="@ViewData["EPartNo"]" class="form-control" maxlength="50" />
+                </div>
+                <div class="col-12 col-md-3 col-xl-3">
+                    <label class="form-label fw-bold">차종/품명</label>
+                    <input type="text" name="searchName" value="@ViewData["SearchName"]" class="form-control" maxlength="50" />
+                </div>
+                <div class="col-12 col-md-2 col-xl-1">
+                    <label class="form-label fw-bold">사용여부</label>
+                    <select class="form-select" name="useYn">
+                        <option value="">전체</option>
+                        <option value="Y" selected="@("Y".Equals(ViewData["UseYn"]))">사용</option>
+                        <option value="N" selected="@("N".Equals(ViewData["UseYn"]))">미사용</option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+                <button type="submit" class="btn btn-primary search-btn px-3">검색</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between">
+    <div class="text-start">
+        <span class="text-muted">
+            Total: <strong class="text-primary">@Model.TotalCount</strong> 건
+        </span>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table board-tabl">
+        <thead class="table-light">
+            <tr>
+                <th>법인</th>
+                <th>품번</th>
+                <th>기술품번</th>
+                <th class="d-none d-md-table-cell">차종</th>
+                <th class="d-none d-md-table-cell">품명</th>
+                <th class="d-none d-lg-table-cell">규격</th>
+                <th class="d-none d-lg-table-cell">재질</th>
+                <th class="d-none d-lg-table-cell">표면처리</th>
+                <th class="d-none d-lg-table-cell">색상</th>
+                <th class="d-none d-lg-table-cell">중량</th>
+                <th>사용여부</th>
+                <th class="d-none d-md-table-cell">폐기여부</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Any())
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.CORCD</td>
+                        <td>@item.PARTNO</td>
+                        <td>@item.EPARTNO</td>
+                        <td class="d-none d-md-table-cell">@(item.VINNM ?? item.VINCD)</td>
+                        <td class="d-none d-md-table-cell">@(item.ITEMNM ?? item.ITEMCD)</td>
+                        <td class="d-none d-lg-table-cell">@item.STANDARD</td>
+                        <td class="d-none d-lg-table-cell">@item.MATERIAL</td>
+                        <td class="d-none d-lg-table-cell">@item.SURFACE</td>
+                        <td class="d-none d-lg-table-cell">@item.COLOR</td>
+                        <td class="d-none d-lg-table-cell">@(item.WEIGHT.HasValue ? $"{item.WEIGHT} {item.UNIT}" : "")</td>
+                        <td>
+                            <span class="badge @(item.USE_YN == "Y" ? "bg-primary" : "bg-secondary")">@(item.USE_YN == "Y" ? "사용" : "미사용")</span>
+                        </td>
+                        <td class="d-none d-md-table-cell">
+                            @if (item.END_YN == "Y")
+                            {
+                                <span class="badge bg-danger">폐기</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="12" class="text-center">데이터가 없습니다.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_PagingPartial" model="Model" />

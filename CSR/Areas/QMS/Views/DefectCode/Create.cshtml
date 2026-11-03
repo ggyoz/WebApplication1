@@ -1,0 +1,85 @@
+@model DefectCode
+
+@{
+    ViewData["Title"] = "불량코드 등록";
+}
+
+<partial name="_PageTitlePartial" />
+
+<div class="card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <form asp-action="Create" method="post" id="defectCodeCreateForm">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+                <div class="col-12 col-md-2">
+                    <label class="form-label fw-bold">법인코드 <span class="text-danger">*</span></label>
+                    <input asp-for="CORCD" class="form-control" maxlength="5" required />
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold">불량코드 <span class="text-danger">*</span></label>
+                    <input asp-for="DEFECT_CD" class="form-control" maxlength="10" required />
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label fw-bold">불량명 <span class="text-danger">*</span></label>
+                    <input asp-for="DEFECT_NAME" class="form-control" maxlength="100" required />
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold">검사유형</label>
+                    <select asp-for="INSPECT_TYPE" asp-items="(IEnumerable<SelectListItem>)ViewBag.InspectTypes" class="form-select">
+                        <option value="">선택하세요</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label class="form-label fw-bold">불량유형</label>
+                    <select asp-for="DEFECT_CLASS_ID" asp-items="(IEnumerable<SelectListItem>)ViewBag.DefectClassOptions" class="form-select">
+                        <option value="">선택하세요</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold">부문구분</label>
+                    <input asp-for="SECTOR_DIV" class="form-control" maxlength="10" />
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold">결함등급</label>
+                    <input asp-for="C_CLASS" class="form-control" maxlength="10" />
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold">사용시작일</label>
+                    <div id="StartDate"></div>
+                    <input type="hidden" asp-for="START_DATE" id="hiddenStartDate" />
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold">사용종료일</label>
+                    <div id="EndDate"></div>
+                    <input type="hidden" asp-for="END_DATE" id="hiddenEndDate" />
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label fw-bold">사용여부</label>
+                    <select asp-for="USE_FLAG" class="form-select">
+                        <option value="Y">사용</option>
+                        <option value="N">미사용</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4">등록</button>
+                <a asp-action="Index" class="btn btn-secondary px-4">취소</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            initDateBox('#StartDate', '#hiddenStartDate', '@(Model.START_DATE?.ToString("yyyy-MM-dd"))');
+            initDateBox('#EndDate', '#hiddenEndDate', '@(Model.END_DATE?.ToString("yyyy-MM-dd"))');
+        });
+    </script>
+}

@@ -1,0 +1,106 @@
+@model PagedResult<DefectCode>
+
+@{
+    ViewData["Title"] = "불량코드 조회";
+}
+
+<partial name="_PageTitlePartial" />
+
+<div class="card search-area">
+    <form asp-action="Index" method="get">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-3 col-xl-2">
+                    <label class="form-label fw-bold">법인코드</label>
+                    <input type="text" name="corCd" value="@ViewData["CorCd"]" class="form-control" maxlength="5" />
+                </div>
+                <div class="col-12 col-md-4 col-xl-3">
+                    <label class="form-label fw-bold">불량코드/불량명</label>
+                    <input type="text" name="searchValue" value="@ViewData["SearchValue"]" class="form-control" maxlength="50" />
+                </div>
+                <div class="col-12 col-md-3 col-xl-3">
+                    <label class="form-label fw-bold">불량유형</label>
+                    <input type="text" name="defectClassPath" value="@ViewData["DefectClassPath"]" class="form-control" placeholder="대/중/소분류명 일부" maxlength="50" />
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">검사유형</label>
+                    <select class="form-select" name="inspectType">
+                        <option value="">전체</option>
+                        @foreach (var opt in (IEnumerable<SelectListItem>)ViewBag.InspectTypes)
+                        {
+                            <option value="@opt.Value" selected="@(opt.Value.Equals(ViewData["InspectType"]))">@opt.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">사용여부</label>
+                    <select class="form-select" name="useFlag">
+                        <option value="">전체</option>
+                        <option value="Y" selected="@("Y".Equals(ViewData["UseFlag"]))">사용</option>
+                        <option value="N" selected="@("N".Equals(ViewData["UseFlag"]))">미사용</option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+                <button type="submit" class="btn btn-primary search-btn px-3">검색</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center">
+    <div class="text-start">
+        <span class="text-muted">
+            Total: <strong class="text-primary">@Model.TotalCount</strong> 건
+        </span>
+    </div>
+    <a asp-action="Create" class="btn btn-action btn-add">
+        <i class="bi bi-plus btn-icon"></i>
+        <span class="btn-label">불량코드 등록</span>
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table board-tabl">
+        <thead class="table-light">
+            <tr>
+                <th>법인코드</th>
+                <th>불량코드</th>
+                <th>불량명</th>
+                <th class="d-none d-md-table-cell">불량유형(대 &gt; 중 &gt; 소)</th>
+                <th class="d-none d-lg-table-cell">검사유형</th>
+                <th class="d-none d-lg-table-cell">부문구분</th>
+                <th class="d-none d-lg-table-cell">결함등급</th>
+                <th>사용여부</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Any())
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.CORCD</td>
+                        <td>@item.DEFECT_CD</td>
+                        <td>@item.DEFECT_NAME</td>
+                        <td class="d-none d-md-table-cell">@item.DefectClassPath</td>
+                        <td class="d-none d-lg-table-cell">@item.InspectTypeName</td>
+                        <td class="d-none d-lg-table-cell">@item.SECTOR_DIV</td>
+                        <td class="d-none d-lg-table-cell">@item.C_CLASS</td>
+                        <td>
+                            <span class="badge @(item.USE_FLAG == "Y" ? "bg-primary" : "bg-secondary")">@(item.USE_FLAG == "Y" ? "사용" : "미사용")</span>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center">데이터가 없습니다.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_PagingPartial" model="Model" />
