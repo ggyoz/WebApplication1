@@ -1,0 +1,92 @@
+@model PagedResult<InspectionEquipment>
+
+@{
+    ViewData["Title"] = "검사장비 조회";
+}
+
+<partial name="_PageTitlePartial" />
+
+<div class="card search-area">
+    <form asp-action="Index" method="get">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-3 col-xl-2">
+                    <label class="form-label fw-bold">법인코드</label>
+                    <input type="text" name="corCd" value="@ViewData["CorCd"]" class="form-control" maxlength="5" />
+                </div>
+                <div class="col-12 col-md-5 col-xl-4">
+                    <label class="form-label fw-bold">장비코드/장비명</label>
+                    <input type="text" name="searchValue" value="@ViewData["SearchValue"]" class="form-control" maxlength="50" />
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">장비유형</label>
+                    <input type="text" name="gageType" value="@ViewData["GageType"]" class="form-control" maxlength="10" />
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">사용여부</label>
+                    <select class="form-select" name="useFlag">
+                        <option value="">전체</option>
+                        <option value="Y" selected="@("Y".Equals(ViewData["UseFlag"]))">사용</option>
+                        <option value="N" selected="@("N".Equals(ViewData["UseFlag"]))">미사용</option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+                <button type="submit" class="btn btn-primary search-btn px-3">검색</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between">
+    <div class="text-start">
+        <span class="text-muted">
+            Total: <strong class="text-primary">@Model.TotalCount</strong> 건
+        </span>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table board-tabl">
+        <thead class="table-light">
+            <tr>
+                <th>법인코드</th>
+                <th>장비코드</th>
+                <th>장비명</th>
+                <th class="d-none d-md-table-cell">장비설명</th>
+                <th class="d-none d-md-table-cell">장비유형</th>
+                <th class="d-none d-lg-table-cell">사용시작일</th>
+                <th class="d-none d-lg-table-cell">사용종료일</th>
+                <th>사용여부</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Any())
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.CORCD</td>
+                        <td>@item.GAGE_CD</td>
+                        <td>@item.GAGE_NAME</td>
+                        <td class="d-none d-md-table-cell">@item.GAGE_DESC</td>
+                        <td class="d-none d-md-table-cell">@item.GAGE_TYPE</td>
+                        <td class="d-none d-lg-table-cell">@(item.START_DATE?.ToString("yyyy-MM-dd"))</td>
+                        <td class="d-none d-lg-table-cell">@(item.END_DATE?.ToString("yyyy-MM-dd"))</td>
+                        <td>
+                            <span class="badge @(item.USE_FLAG == "Y" ? "bg-primary" : "bg-secondary")">@(item.USE_FLAG == "Y" ? "사용" : "미사용")</span>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center">데이터가 없습니다.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_PagingPartial" model="Model" />

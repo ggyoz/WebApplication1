@@ -1,0 +1,161 @@
+@model DefectMailCreateModel
+
+@{
+    var isEdit = Model.DefectMailId.HasValue;
+    ViewData["Title"] = isEdit ? "불량메일발송 규칙 수정" : "불량메일발송 규칙 등록";
+}
+
+<style>
+    @@media (min-width: 992px) {
+        .defect-mail-right-col {
+            border-left: 1px solid #dee2e6;
+            padding-left: 2rem !important;
+        }
+    }
+</style>
+
+<partial name="_PageTitlePartial" />
+
+<div class="card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" id="defectMailCreateForm">
+            @Html.AntiForgeryToken()
+            <input asp-for="DefectMailId" type="hidden" />
+
+            <div class="row g-4">
+                <div class="col-12 col-lg-5">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">법인코드</label>
+                            <input asp-for="CorCd" class="form-control" maxlength="5" readonly />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold">사업장코드</label>
+                            <input asp-for="BizCd" class="form-control" maxlength="5" readonly />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">품목코드 <span class="text-danger">*</span></label>
+                            <select asp-for="ItemCd" asp-items="(IEnumerable<SelectListItem>)ViewBag.ItemOptions" class="form-select" required>
+                                <option value="">선택하세요</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">불량유형 <span class="text-danger">*</span></label>
+                            <select asp-for="DefectClassId" asp-items="(IEnumerable<SelectListItem>)ViewBag.DefectClassOptions" class="form-select" required>
+                                <option value="">선택하세요</option>
+                            </select>
+                            <div class="form-text">품목코드와 불량유형이 모두 일치할 때만 메일이 발송됩니다.</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">사용여부</label>
+                            <select asp-for="UseFlag" class="form-select">
+                                <option value="Y">사용</option>
+                                <option value="N">미사용</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-7 defect-mail-right-col">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label fw-bold mb-0">수신자 <span class="text-danger">*</span></label>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addRecipientBtn">+ 수신자 추가</button>
+                    </div>
+
+                    <table class="table table-sm" id="recipientsTable">
+                        <thead>
+                            <tr>
+                                <th>사내담당자ID</th>
+                                <th>메일주소 <span class="text-danger">*</span></th>
+                                <th style="width: 60px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="recipientsTbody">
+                            @for (var i = 0; i < Model.Recipients.Count; i++)
+                            {
+                                <tr>
+                                    <td><input type="text" name="Recipients[@i].UserId" class="form-control" value="@Model.Recipients[i].UserId" /></td>
+                                    <td><input type="email" name="Recipients[@i].MailAddr" class="form-control" value="@Model.Recipients[i].MailAddr" /></td>
+                                    <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger remove-recipient-btn">삭제</button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4">@(isEdit ? "수정" : "등록")</button>
+                <a asp-action="Index" class="btn btn-secondary px-4">취소</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<template id="recipientRowTemplate">
+    <tr>
+        <td><input type="text" name="Recipients[__index__].UserId" class="form-control" /></td>
+        <td><input type="email" name="Recipients[__index__].MailAddr" class="form-control" /></td>
+        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger remove-recipient-btn">삭제</button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script>
+        $(function () {
+            // MVC의 리스트 바인딩(Recipients[0], Recipients[1], ...)은 인덱스가 0부터 연속이어야 하므로,
+            // 행을 추가/삭제할 때마다 매번 인덱스를 다시 매겨준다 (그렇지 않으면 중간 삭제 후 남은 행이
+            // Recipients[1]처럼 인덱스가 비어서 서버에서 아예 바인딩되지 않는 문제가 생긴다).
+            function reindexRecipientRows() {
+                $('#recipientsTbody tr').each(function (idx) {
+                    $(this).find('input[name$=".UserId"]').attr('name', `Recipients[${idx}].UserId`);
+                    $(this).find('input[name$=".MailAddr"]').attr('name', `Recipients[${idx}].MailAddr`);
+                });
+            }
+
+            function addRecipientRow() {
+                const rowHtml = $('#recipientRowTemplate').html().replaceAll('__index__', '0');
+                $('#recipientsTbody').append(rowHtml);
+                reindexRecipientRows();
+            }
+
+            $('#addRecipientBtn').on('click', addRecipientRow);
+
+            $('#recipientsTbody').on('click', '.remove-recipient-btn', function () {
+                $(this).closest('tr').remove();
+                reindexRecipientRows();
+            });
+
+            // 사내담당자ID 입력 시 ITSM.TB_USER_INFO의 이메일주소를 조회해 메일주소칸에 자동입력
+            $('#recipientsTbody').on('change', 'input[name*="UserId"]', function () {
+                const userId = $(this).val().trim();
+                const $mailInput = $(this).closest('tr').find('input[name*="MailAddr"]');
+                if (!userId) return;
+
+                $.get('@Url.Action("GetUserEmail", "DefectMail")', { userId: userId }, function (response) {
+                    if (response && response.email) {
+                        $mailInput.val(response.email);
+                    }
+                });
+            });
+
+            // 최초 진입 시 입력행이 하나도 없으면(신규 등록) 빈 입력행 1개를 기본으로 보여줌.
+            // 수정화면은 서버에서 기존 수신자 행을 이미 렌더링해뒀으므로 건너뛴다.
+            if ($('#recipientsTbody tr').length === 0) {
+                addRecipientRow();
+            } else {
+                reindexRecipientRows();
+            }
+
+            $('#defectMailCreateForm').on('submit', function (e) {
+                const hasMailAddr = $('#recipientsTbody input[type="email"]').toArray().some(el => $(el).val().trim() !== '');
+                if (!hasMailAddr) {
+                    e.preventDefault();
+                    alert('수신자를 1명 이상 입력해주세요.');
+                }
+            });
+        });
+    </script>
+}

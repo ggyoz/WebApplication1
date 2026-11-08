@@ -1,0 +1,177 @@
+@model PagedResult<DefectMail>
+
+@{
+    ViewData["Title"] = "불량메일발송 규칙";
+}
+
+<partial name="_PageTitlePartial" />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<div class="card search-area">
+    <form asp-action="Index" method="get" id="defectMailSearchForm">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">품목코드</label>
+                    <select class="form-select" name="itemCd">
+                        <option value="">전체</option>
+                        @foreach (var opt in (IEnumerable<SelectListItem>)ViewBag.ItemOptions)
+                        {
+                            <option value="@opt.Value" selected="@(opt.Value.Equals(ViewData["ItemCd"]))">@opt.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">불량유형</label>
+                    <select class="form-select" name="defectClassId">
+                        <option value="">전체</option>
+                        @foreach (var opt in (IEnumerable<SelectListItem>)ViewBag.DefectClassOptions)
+                        {
+                            <option value="@opt.Value" selected="@(opt.Value.Equals(ViewData["DefectClassId"]?.ToString()))">@opt.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">사용여부</label>
+                    <select class="form-select" name="useFlag">
+                        <option value="">전체</option>
+                        <option value="Y" selected="@("Y".Equals(ViewData["UseFlag"]))">사용</option>
+                        <option value="N" selected="@("N".Equals(ViewData["UseFlag"]))">미사용</option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-action btn-action-primary">
+                    <i class="bi bi-search btn-icon"></i>
+                    <span class="btn-label">검색</span>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center">
+    <div class="text-start">
+        <span class="text-muted">
+            Total: <strong class="text-primary">@Model.TotalCount</strong> 건
+        </span>
+    </div>
+    <a asp-action="Create" class="btn btn-action btn-add">
+        <i class="bi bi-plus btn-icon"></i>
+        <span class="btn-label">규칙 등록</span>
+    </a>
+</div>
+
+<div class="table-responsive mt-2">
+    <table class="table board-tabl">
+        <thead class="table-light">
+            <tr>
+                <th>법인/사업장</th>
+                <th>품목코드/품목명</th>
+                <th>불량유형</th>
+                <th>사용여부</th>
+                <th>수신자</th>
+                <th class="d-none d-md-table-cell">등록일</th>
+                <th class="d-none d-md-table-cell">등록자</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Any())
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.CORCD / @item.BIZCD</td>
+                        <td>@item.ITEMCD @item.ITEMNM</td>
+                        <td>@item.DefectClassPath</td>
+                        <td>@(item.USE_FLAG == "Y" ? "사용" : "미사용")</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-secondary show-recipients-btn" data-id="@item.DEFECT_MAIL_ID">
+                                @item.RECIPIENTCOUNT 명
+                            </button>
+                        </td>
+                        <td class="d-none d-md-table-cell">@(item.INPUT_DATE?.ToString("yyyy-MM-dd"))</td>
+                        <td class="d-none d-md-table-cell">@item.INPUT_USER_ID</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.DEFECT_MAIL_ID" class="btn btn-sm btn-outline-primary">수정</a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center">데이터가 없습니다.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_PagingPartial" model="Model" />
+
+<div class="modal fade" id="recipientsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">수신자 목록</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="recipientsModalBody">
+                로딩중...
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            const recipientsModal = new bootstrap.Modal(document.getElementById('recipientsModal'));
+
+            $('.show-recipients-btn').on('click', function () {
+                var id = $(this).data('id');
+                $('#recipientsModalBody').html('로딩중...');
+                $.get('@Url.Action("Recipients", "DefectMail")', { id: id }, function (html) {
+                    $('#recipientsModalBody').html(html);
+                });
+                recipientsModal.show();
+            });
+
+            var antiForgeryToken = $('input[name="__RequestVerificationToken"]').val();
+
+            $('#recipientsModalBody').on('click', '.send-test-mail-btn', function () {
+                var $btn = $(this);
+                var mailAddr = $btn.data('mail');
+                if (!mailAddr) return;
+                if (!confirm(mailAddr + ' 로 테스트 메일을 발송하시겠습니까?')) return;
+
+                $btn.prop('disabled', true);
+                $.ajax({
+                    url: '@Url.Action("SendTestMail", "DefectMail")',
+                    type: 'POST',
+                    data: {
+                        mailAddr: mailAddr,
+                        itemCd: $btn.data('item-cd'),
+                        itemNm: $btn.data('item-nm'),
+                        defectClassPath: $btn.data('defect-class-path')
+                    },
+                    headers: { 'RequestVerificationToken': antiForgeryToken },
+                    success: function (response) {
+                        alert(response.message);
+                        $btn.prop('disabled', false);
+                    },
+                    error: function () {
+                        alert('발송 중 오류가 발생했습니다.');
+                        $btn.prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}

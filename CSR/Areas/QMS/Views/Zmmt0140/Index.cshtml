@@ -1,0 +1,170 @@
+@model PagedResult<Zmmt0140>
+
+@{
+    ViewData["Title"] = "창고이동/사급재고이동 MES 수신현황";
+}
+
+<partial name="_PageTitlePartial" />
+
+<div class="card search-area">
+    <form asp-action="Index" method="get" id="zmmt0140SearchForm">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-3 col-xl-2">
+                    <label class="form-label fw-bold">생성일자(시작)</label>
+                    <div id="IfDateFrom"></div>
+                    <input type="hidden" name="ifDateFrom" id="hiddenIfDateFrom" />
+                </div>
+                <div class="col-12 col-md-3 col-xl-2">
+                    <label class="form-label fw-bold">생성일자(종료)</label>
+                    <div id="IfDateTo"></div>
+                    <input type="hidden" name="ifDateTo" id="hiddenIfDateTo" />
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">MES 자재문서번호</label>
+                    <input type="text" name="mesDoc" value="@ViewData["MesDoc"]" class="form-control" />
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">이동유형</label>
+                    <select class="form-select" name="bwart">
+                        <option value="">전체</option>
+                        @foreach (var opt in (IEnumerable<SelectListItem>)ViewBag.BwartOptions)
+                        {
+                            <option value="@opt.Value" selected="@(opt.Value.Equals(ViewData["Bwart"]))">@opt.Text (@opt.Value)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">전기일</label>
+                    <input type="text" name="budat" value="@ViewData["Budat"]" class="form-control" placeholder="yyyyMMdd" />
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">저장위치(FR)</label>
+                    <input type="text" name="lgort" value="@ViewData["Lgort"]" class="form-control" />
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">자재코드(FR)</label>
+                    <input type="text" name="matnr" value="@ViewData["Matnr"]" class="form-control" />
+                </div>
+                <div class="col-12 col-md-2 col-xl-2">
+                    <label class="form-label fw-bold">저장위치(TO)</label>
+                    <input type="text" name="umlgo" value="@ViewData["Umlgo"]" class="form-control" />
+                </div>
+            </div>
+            <div class="d-flex justify-content-center mt-3">
+                <button type="submit" class="btn btn-primary search-btn px-3">검색</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between">
+    <div class="text-start">
+        <span class="text-muted">
+            Total: <strong class="text-primary">@Model.TotalCount</strong> 건
+        </span>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table board-tabl">
+        <thead class="table-light">
+            <tr>
+                <th>생성일시</th>
+                <th>MES 자재문서번호</th>
+                <th>이동유형</th>
+                <th class="d-none d-md-table-cell">전기일</th>
+                <th>자재코드(FR→TO)</th>
+                <th>저장위치(FR→TO)</th>
+                <th class="d-none d-md-table-cell">수량</th>
+                <th class="d-none d-lg-table-cell">공급업체</th>
+                <th>SAP 처리상태</th>
+                <th class="d-none d-xl-table-cell">SAP 처리 메시지</th>
+                <th>취소</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Any())
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.IF_DATE @item.IF_TIME</td>
+                        <td>@item.MES_DOC</td>
+                        <td>@item.BwartName</td>
+                        <td class="d-none d-md-table-cell">@item.BUDAT</td>
+                        <td>@item.MATNR → @item.UMMAT</td>
+                        <td>@item.LGORT → @item.UMLGO</td>
+                        <td class="d-none d-md-table-cell">@item.MENGE @item.MEINS</td>
+                        <td class="d-none d-lg-table-cell">@item.LIFNR</td>
+                        <td>@item.SapResultName</td>
+                        <td class="d-none d-xl-table-cell">@item.ZMSG_SAP</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-danger cancel-move-btn"
+                                    data-bukrs="@item.BUKRS" data-werks="@item.WERKS" data-mesdoc="@item.MES_DOC"
+                                    data-ifdate="@item.IF_DATE" data-iftime="@item.IF_TIME" data-bwart="@item.BWART"
+                                    disabled="@(item.BWART != "311")">취소</button>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="11" class="text-center">데이터가 없습니다.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_PagingPartial" model="Model" />
+
+@section Scripts {
+    <script>
+        $(function () {
+            initDateBox('#IfDateFrom', '#hiddenIfDateFrom', '@ViewData["IfDateFrom"]');
+            initDateBox('#IfDateTo', '#hiddenIfDateTo', '@ViewData["IfDateTo"]');
+
+            var antiForgeryToken = $('input[name="__RequestVerificationToken"]').val();
+
+            $('.cancel-move-btn').on('click', function () {
+                var $btn = $(this);
+                if (!confirm('이 이동 건을 취소하시겠습니까?\n(저장위치 FROM/TO를 반대로 한 새 이동 전표가 생성됩니다)')) {
+                    return;
+                }
+
+                $btn.prop('disabled', true);
+
+                $.ajax({
+                    url: '@Url.Action("CancelMove", "Zmmt0140")',
+                    type: 'POST',
+                    data: {
+                        bukrs: $btn.data('bukrs'),
+                        werks: $btn.data('werks'),
+                        mesDoc: $btn.data('mesdoc'),
+                        ifDate: $btn.data('ifdate'),
+                        ifTime: $btn.data('iftime'),
+                        bwart: $btn.data('bwart')
+                    },
+                    headers: {
+                        'RequestVerificationToken': antiForgeryToken
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            alert(response.message);
+                            location.reload();
+                        } else {
+                            alert('오류: ' + response.message);
+                            $btn.prop('disabled', false);
+                        }
+                    },
+                    error: function () {
+                        alert('처리 중 오류가 발생했습니다.');
+                        $btn.prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}

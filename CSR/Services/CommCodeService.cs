@@ -19,6 +19,8 @@ namespace CSR.Services
         Task<IEnumerable<SelectListItem>> GetNoticeTypeSelectListAsync();        
         Task<IEnumerable<SelectListItem>> GetSelectListByPCodeAsync(int pid);
         Task<IEnumerable<SelectListItem>> GetSelectListByPCodeAllAsync(int pid);
+        Task<IEnumerable<SelectListItem>> GetSelectListByGroupNameAsync(string groupName);
+        Task<string?> GetCodeNameByGroupAndCodeAsync(string groupName, string? code);
         Task<Dictionary<string, List<CommCode>>> GetResponsibilitiesAsync();
         Task<CommCode?> GetLastChildCodeAsync(int parentId);
     }
@@ -171,6 +173,44 @@ namespace CSR.Services
             }
 
             return responsibilities;
+        }
+
+        // 공정문제점 메뉴처럼 SEQ_COMM_CODE 채번(CODEID)이 아닌 안정적인 CODE 문자열을
+        // 값으로 사용하는 화면을 위한 조회. 그룹명(최상위 CODENM)으로 자식 코드 목록을 찾는다.
+        public async Task<IEnumerable<SelectListItem>> GetSelectListByGroupNameAsync(string groupName)
+        {
+            var allCodes = await GetAllCommCodesAsync();
+            var parent = allCodes.FirstOrDefault(c => c.PARENTID == 0 && c.CODENM == groupName);
+            if (parent == null)
+            {
+                return Enumerable.Empty<SelectListItem>();
+            }
+
+            return allCodes.Where(c => c.PARENTID == parent.CODEID && c.USEYN == "Y")
+                        .OrderBy(c => c.SORTORDER)
+                        .Select(c => new SelectListItem
+                        {
+                            Value = c.CODE,
+                            Text = c.CODENM
+                        });
+        }
+
+        // CODE 값으로 저장된 컬럼(예: TB_ISSUE_INFO.PROC_STATUS)을 화면에 표시할 이름으로 변환
+        public async Task<string?> GetCodeNameByGroupAndCodeAsync(string groupName, string? code)
+        {
+            if (string.IsNullOrEmpty(code))
+            {
+                return null;
+            }
+
+            var allCodes = await GetAllCommCodesAsync();
+            var parent = allCodes.FirstOrDefault(c => c.PARENTID == 0 && c.CODENM == groupName);
+            if (parent == null)
+            {
+                return null;
+            }
+
+            return allCodes.FirstOrDefault(c => c.PARENTID == parent.CODEID && c.CODE == code)?.CODENM;
         }
 
         public async Task<CommCode?> GetLastChildCodeAsync(int parentId){

@@ -54,10 +54,26 @@
             Total: <strong class="text-primary">@Model.TotalCount</strong> 건
         </span>
     </div>
-    <a asp-action="Create" class="btn btn-action btn-add">
-        <i class="bi bi-plus btn-icon"></i>
-        <span class="btn-label">불량코드 등록</span>
-    </a>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportToExcel"
+           asp-route-corCd="@ViewData["CorCd"]"
+           asp-route-searchValue="@ViewData["SearchValue"]"
+           asp-route-defectClassPath="@ViewData["DefectClassPath"]"
+           asp-route-inspectType="@ViewData["InspectType"]"
+           asp-route-useFlag="@ViewData["UseFlag"]"
+           class="btn btn-action btn-add">
+            <i class="bi bi-file-earmark-arrow-down btn-icon"></i>
+            <span class="btn-label">엑셀 다운로드</span>
+        </a>
+        <a asp-action="Upload" class="btn btn-action btn-add">
+            <i class="bi bi-file-earmark-arrow-up btn-icon"></i>
+            <span class="btn-label">엑셀 업로드</span>
+        </a>
+        <a asp-action="Create" class="btn btn-action btn-add">
+            <i class="bi bi-plus btn-icon"></i>
+            <span class="btn-label">불량코드 등록</span>
+        </a>
+    </div>
 </div>
 
 <div class="table-responsive">
