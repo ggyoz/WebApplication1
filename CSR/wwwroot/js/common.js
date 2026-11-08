@@ -42,6 +42,13 @@ function initializeHtmlEditor(editorSelector, inputSelector, previewSelector) {
     const editorInstance = $(editorSelector).dxHtmlEditor({
         height: 500,
         value: initialValue,
+        customizeModules: function (config) {
+                    config.keyboard = {
+                        bindings: {
+                            'list autofill': false   // "1. ", "- ", "* ", "[] " 등 자동 리스트 변환 전부 비활성화
+                        }
+                    };
+                },
         toolbar: {
             items: [
                 'undo', 'redo', 'separator',

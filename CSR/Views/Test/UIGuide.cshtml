@@ -1,0 +1,505 @@
+@{
+    ViewData["Title"] = "UI 가이드";
+}
+
+<style>
+    .guide-nav { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid #dee2e6; padding: .5rem 0; margin-bottom: 1.5rem; }
+    .guide-nav .nav-link { color: #27374D; padding: .4rem .8rem; }
+    .guide-nav .nav-link:hover { background: #f1f3f5; border-radius: 6px; }
+    .guide-section { margin-bottom: 3rem; scroll-margin-top: 4rem; }
+    .guide-section > h3 { border-left: 4px solid #27374D; padding-left: .6rem; margin-bottom: .5rem; }
+    .guide-desc { color: #6c757d; margin-bottom: 1rem; line-height: 1.5; }
+    .guide-preview { border: 1px solid #dee2e6; border-radius: 8px 8px 0 0; padding: 1.25rem; background: #fff; }
+    .guide-code { position: relative; border: 1px solid #dee2e6; border-top: 0; border-radius: 0 0 8px 8px; background: #f8f9fa; }
+    .guide-code pre { margin: 0; padding: 1rem; max-height: 320px; overflow: auto; font-size: .9rem; line-height: 1.45; white-space: pre; }
+    .guide-code .btn-copy { position: absolute; top: .5rem; right: .5rem; }
+    .swatch { width: 100%; height: 64px; border-radius: 8px; border: 1px solid rgba(0,0,0,.08); }
+    .swatch-label { font-size: .9rem; margin-top: .4rem; line-height: 1.4; }
+    .guide-table th { background: #f1f3f5; white-space: nowrap; }
+    .guide-table td, .guide-table th { padding: .5rem .75rem; vertical-align: middle; }
+    .guide-table code { color: #c7254e; }
+</style>
+
+<partial name="_PageTitlePartial" />
+
+<nav class="guide-nav">
+    <ul class="nav flex-wrap">
+        <li class="nav-item"><a class="nav-link" href="#sec-color">색상</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-typo">타이포그래피</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-button">버튼</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-search">검색 영역</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-list">목록 테이블</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-form">등록/수정 폼</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-badge">배지 · 상태 카드</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-paging">페이징</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-toast">토스트</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-icon">아이콘</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sec-js">공통 JS</a></li>
+    </ul>
+</nav>
+
+@* ───────────────────────── 색상 ───────────────────────── *@
+<section id="sec-color" class="guide-section">
+    <h3>색상</h3>
+    <p class="guide-desc">button.css / table.css / site.css 에서 사용 중인 색상입니다. 새 화면에서도 이 팔레트 안에서 선택해 주세요.</p>
+    <div class="guide-preview">
+        <div class="row g-3">
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#27374D"></div><div class="swatch-label"><strong>Primary Dark</strong><br />#27374D · btn-add, 페이징 active</div></div>
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#526D82"></div><div class="swatch-label"><strong>Primary Hover</strong><br />#526D82 · btn-add:hover</div></div>
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#9DB2BF"></div><div class="swatch-label"><strong>Sub</strong><br />#9DB2BF · btn-save, btn-list</div></div>
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#B8CFCE"></div><div class="swatch-label"><strong>Sub 2</strong><br />#B8CFCE · btn-save2</div></div>
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#6C7A89"></div><div class="swatch-label"><strong>Disabled</strong><br />#6C7A89 · 버튼 disabled</div></div>
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#18a758"></div><div class="swatch-label"><strong>Excel</strong><br />#18a758 · btn-excel</div></div>
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#dadada"></div><div class="swatch-label"><strong>Table Header</strong><br />#dadada · board-tabl thead</div></div>
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#e0e0e0"></div><div class="swatch-label"><strong>Row Hover / th</strong><br />#e0e0e0 · table-layout th</div></div>
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#343a40"></div><div class="swatch-label"><strong>Navbar</strong><br />#343a40 · navbar-custom</div></div>
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#f8f9fa"></div><div class="swatch-label"><strong>Sidebar</strong><br />#f8f9fa · sidebar-wrapper</div></div>
+            <div class="col-6 col-md-3 col-xl-2"><div class="swatch" style="background:#2b6cb0"></div><div class="swatch-label"><strong>Link</strong><br />#2b6cb0 · 테이블 내 링크</div></div>
+        </div>
+    </div>
+</section>
+
+@* ───────────────────────── 타이포그래피 ───────────────────────── *@
+<section id="sec-typo" class="guide-section">
+    <h3>타이포그래피</h3>
+    <p class="guide-desc">기본 폰트는 <strong>Pretendard</strong>, html 기본 font-size는 <code>80%</code>입니다 (1rem ≈ 12.8px). 화면 제목은 직접 h1을 쓰지 말고 <code>_PageTitlePartial</code>을 사용합니다.</p>
+    <div class="guide-preview">
+        <h1 class="mb-3">H1 화면 제목 (_PageTitlePartial)</h1>
+        <h3 class="mb-3">H3 섹션 제목 (font-weight 700)</h3>
+        <p class="mb-2">본문 텍스트 — 기본 400 weight</p>
+        <p class="mb-2"><strong>강조 텍스트 — strong (600)</strong></p>
+        <p class="text-muted mb-2">보조 텍스트 — text-muted</p>
+        <p class="note mb-0"><span>※ 참고</span> note 클래스 — 입력 필드 하단 안내 문구</p>
+    </div>
+    <div class="guide-code">
+        <button type="button" class="btn btn-sm btn-outline-secondary btn-copy">복사</button>
+<pre><code>@@{
+    ViewData["Title"] = "화면 제목";
+}
+&lt;partial name="_PageTitlePartial" /&gt;
+
+&lt;p class="note"&gt;&lt;span&gt;※ 참고&lt;/span&gt; 안내 문구&lt;/p&gt;</code></pre>
+    </div>
+</section>
+
+@* ───────────────────────── 버튼 ───────────────────────── *@
+<section id="sec-button" class="guide-section">
+    <h3>버튼</h3>
+    <p class="guide-desc">용도별 커스텀 버튼(button.css)을 우선 사용하고, 검색 버튼만 Bootstrap <code>btn-primary</code> + <code>search-btn</code>(돋보기 아이콘 자동 추가)을 사용합니다.</p>
+    <div class="guide-preview">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <button type="button" class="btn btn-add">등록</button>
+            <button type="button" class="btn btn-save">저장</button>
+            <button type="button" class="btn btn-save2">임시저장</button>
+            <button type="button" class="btn btn-list">목록</button>
+            <button type="button" class="btn btn-delete">삭제</button>
+            <button type="button" class="btn btn-excel"><i class="bi bi-file-earmark-excel"></i> 엑셀</button>
+            <button type="button" class="btn btn-primary search-btn px-3">검색</button>
+            <button type="button" class="btn btn-save" disabled>Disabled</button>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="javascript:void(0)" class="btn-action btn-action-primary"><i class="bi bi-check-lg btn-icon"></i>승인</a>
+            <a href="javascript:void(0)" class="btn-action btn-action-secondary"><i class="bi bi-arrow-repeat btn-icon"></i>담당자 변경</a>
+            <a href="javascript:void(0)" class="btn-action btn-action-warning"><i class="bi bi-pencil btn-icon"></i>수정</a>
+            <a href="javascript:void(0)" class="btn-action btn-action-danger"><i class="bi bi-x-lg btn-icon"></i>종료</a>
+        </div>
+    </div>
+    <div class="guide-code">
+        <button type="button" class="btn btn-sm btn-outline-secondary btn-copy">복사</button>
+<pre><code>&lt;!-- 기본 버튼 --&gt;
+&lt;button type="button" class="btn btn-add"&gt;등록&lt;/button&gt;
+&lt;button type="submit" class="btn btn-save"&gt;저장&lt;/button&gt;
+&lt;a asp-action="Index" class="btn btn-list"&gt;목록&lt;/a&gt;
+&lt;button type="button" class="btn btn-delete"&gt;삭제&lt;/button&gt;
+&lt;button type="button" class="btn btn-excel"&gt;&lt;i class="bi bi-file-earmark-excel"&gt;&lt;/i&gt; 엑셀&lt;/button&gt;
+&lt;button type="submit" class="btn btn-primary search-btn px-3"&gt;검색&lt;/button&gt;
+
+&lt;!-- 상세 화면 액션 버튼 (둥근 pill) --&gt;
+&lt;a href="#" class="btn-action btn-action-primary"&gt;&lt;i class="bi bi-check-lg btn-icon"&gt;&lt;/i&gt;승인&lt;/a&gt;</code></pre>
+    </div>
+    <table class="table guide-table mt-3">
+        <thead><tr><th>클래스</th><th>용도</th></tr></thead>
+        <tbody>
+            <tr><td><code>btn-add</code></td><td>신규 등록 (목록 우측 상단)</td></tr>
+            <tr><td><code>btn-save</code> / <code>btn-save2</code></td><td>저장 / 보조 저장 (임시저장 등)</td></tr>
+            <tr><td><code>btn-list</code></td><td>목록으로 이동</td></tr>
+            <tr><td><code>btn-delete</code></td><td>삭제 — 반드시 confirm 후 실행</td></tr>
+            <tr><td><code>btn-excel</code></td><td>엑셀 다운로드</td></tr>
+            <tr><td><code>btn-action-*</code></td><td>상세 화면의 상태 전환 액션 (primary / secondary / warning / danger)</td></tr>
+        </tbody>
+    </table>
+</section>
+
+@* ───────────────────────── 검색 영역 ───────────────────────── *@
+<section id="sec-search" class="guide-section">
+    <h3>검색 영역</h3>
+    <p class="guide-desc"><code>card search-area</code> 안에 GET 폼을 둡니다. 필드는 <code>row g-3</code> + 반응형 col, 검색 버튼은 가운데 정렬합니다.</p>
+    <div class="guide-preview">
+        <div class="card search-area mb-0">
+            <form onsubmit="return false;">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-4 col-xl-3">
+                            <label class="form-label fw-bold">제목</label>
+                            <input type="text" class="form-control" maxlength="50" />
+                        </div>
+                        <div class="col-12 col-md-4 col-xl-2">
+                            <label class="form-label fw-bold">진행상태</label>
+                            <select class="form-select">
+                                <option value="">전체</option>
+                                <option>진행중</option>
+                                <option>완료</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-4 col-xl-2">
+                            <label class="form-label fw-bold">등록일</label>
+                            <input type="date" class="form-control" />
+                        </div>
+                        <div class="col-12 col-xl-2 d-flex align-items-end">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="guideMineOnly" />
+                                <label class="form-check-label" for="guideMineOnly">내 담당건만</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-center mt-3">
+                        <button type="submit" class="btn btn-primary search-btn px-3">검색</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="guide-code">
+        <button type="button" class="btn btn-sm btn-outline-secondary btn-copy">복사</button>
+<pre><code>&lt;div class="card search-area"&gt;
+    &lt;form asp-action="Index" method="get"&gt;
+        &lt;div class="card-body"&gt;
+            &lt;div class="row g-3"&gt;
+                &lt;div class="col-12 col-md-4 col-xl-3"&gt;
+                    &lt;label class="form-label fw-bold"&gt;제목&lt;/label&gt;
+                    &lt;input type="text" name="searchValue" value="@@ViewData["SearchValue"]" class="form-control" maxlength="50" /&gt;
+                &lt;/div&gt;
+                &lt;div class="col-12 col-md-4 col-xl-2"&gt;
+                    &lt;label class="form-label fw-bold"&gt;진행상태&lt;/label&gt;
+                    &lt;select asp-items="ViewBag.ProcStatusCodes" class="form-select" name="procStatusCd"&gt;
+                        &lt;option value=""&gt;전체&lt;/option&gt;
+                    &lt;/select&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="d-flex justify-content-center mt-3"&gt;
+                &lt;button type="submit" class="btn btn-primary search-btn px-3"&gt;검색&lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/form&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+</section>
+
+@* ───────────────────────── 목록 테이블 ───────────────────────── *@
+<section id="sec-list" class="guide-section">
+    <h3>목록 테이블</h3>
+    <p class="guide-desc">상단에 Total 건수 + 등록 버튼, 본문은 <code>table board-tabl</code>. 행 클릭으로 상세 이동하고, 좁은 화면에서 숨길 컬럼에는 <code>d-none d-lg-table-cell</code>을 붙입니다. 데이터가 없으면 colspan 행으로 안내합니다.</p>
+    <div class="guide-preview">
+        <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted">Total: <strong class="text-primary">3</strong> 건</span>
+            <button type="button" class="btn btn-add">신규 등록</button>
+        </div>
+        <div class="table-responsive">
+            <table class="table board-tabl">
+                <thead class="table-light">
+                    <tr>
+                        <th class="d-none d-lg-table-cell">번호</th>
+                        <th>제목</th>
+                        <th class="d-none d-md-table-cell">작성자</th>
+                        <th class="d-none d-md-table-cell">등록일</th>
+                        <th>진행상태</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="d-none d-lg-table-cell">3</td><td>샘플 요청 제목입니다</td><td class="d-none d-md-table-cell">홍길동</td><td class="d-none d-md-table-cell">2026-11-03</td><td><span class="badge bg-primary">진행중</span></td></tr>
+                    <tr><td class="d-none d-lg-table-cell">2</td><td>두 번째 요청</td><td class="d-none d-md-table-cell">김철수</td><td class="d-none d-md-table-cell">2026-11-01</td><td><span class="badge bg-warning">검토중</span></td></tr>
+                    <tr><td class="d-none d-lg-table-cell">1</td><td>완료된 요청</td><td class="d-none d-md-table-cell">이영희</td><td class="d-none d-md-table-cell">2026-10-28</td><td><span class="badge bg-secondary">완료</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="guide-code">
+        <button type="button" class="btn btn-sm btn-outline-secondary btn-copy">복사</button>
+<pre><code>&lt;div class="d-flex justify-content-between"&gt;
+    &lt;span class="text-muted"&gt;Total: &lt;strong class="text-primary"&gt;@@Model.TotalCount&lt;/strong&gt; 건&lt;/span&gt;
+    &lt;a asp-action="Create" class="btn btn-add"&gt;신규 등록&lt;/a&gt;
+&lt;/div&gt;
+
+&lt;div class="table-responsive"&gt;
+    &lt;table class="table board-tabl"&gt;
+        &lt;thead class="table-light"&gt;
+            &lt;tr&gt;
+                &lt;th class="d-none d-lg-table-cell"&gt;번호&lt;/th&gt;
+                &lt;th&gt;제목&lt;/th&gt;
+                &lt;th&gt;진행상태&lt;/th&gt;
+            &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+            @@if (Model.Items.Any())
+            {
+                @@foreach (var item in Model.Items)
+                {
+                    &lt;tr onclick="location.href='@@Url.Action("Details", new { id = item.ID })'"&gt;
+                        &lt;td class="d-none d-lg-table-cell"&gt;@@item.ID&lt;/td&gt;
+                        &lt;td&gt;@@item.TITLE&lt;/td&gt;
+                        &lt;td&gt;&lt;span class="badge bg-primary"&gt;@@item.StatusName&lt;/span&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                }
+            }
+            else
+            {
+                &lt;tr&gt;&lt;td colspan="3" class="text-center"&gt;데이터가 없습니다.&lt;/td&gt;&lt;/tr&gt;
+            }
+        &lt;/tbody&gt;
+    &lt;/table&gt;
+&lt;/div&gt;
+
+&lt;partial name="_PagingPartial" model="Model" /&gt;</code></pre>
+    </div>
+    <div class="alert alert-light border mt-3 mb-0">
+        <strong>컬럼이 많은 넓은 테이블</strong>은 <code>board-tabl</code> / <code>table-responsive</code> 조합 대신, 별도 래퍼(<code>overflow-x:auto</code>)와 컬럼별 <code>min-width</code>를 지정한 독립 테이블을 사용하세요.
+    </div>
+</section>
+
+@* ───────────────────────── 등록/수정 폼 ───────────────────────── *@
+<section id="sec-form" class="guide-section">
+    <h3>등록 / 수정 폼</h3>
+    <p class="guide-desc">라벨(th) + 입력(td) 쌍을 가로로 배치하는 <code>table-layout</code> 폼입니다. <code>colgroup</code>으로 라벨/입력 폭을 고정하고, 필수 항목은 <code>text-danger *</code>로 표시합니다. 하단 버튼은 우측 정렬.</p>
+    <div class="guide-preview">
+        <form onsubmit="return false;">
+            <table class="table-layout" width="100%">
+                <colgroup>
+                    <col width="12%"><col width="38%"><col width="12%"><col width="38%">
+                </colgroup>
+                <tbody>
+                    <tr>
+                        <th><label class="control-label">작성자</label></th>
+                        <td><input type="text" class="form-control" value="홍길동" readonly /></td>
+                        <th><label class="control-label">소속</label></th>
+                        <td><input type="text" class="form-control" value="본사 / 품질팀" readonly /></td>
+                    </tr>
+                    <tr>
+                        <th><label class="control-label">구분 <span class="text-danger">*</span></label></th>
+                        <td>
+                            <select class="form-select">
+                                <option value="">선택</option>
+                                <option>일반</option>
+                                <option>긴급</option>
+                            </select>
+                        </td>
+                        <th><label class="control-label">요청일 <span class="text-danger">*</span></label></th>
+                        <td><input type="date" class="form-control" /></td>
+                    </tr>
+                    <tr>
+                        <th><label class="control-label">제목 <span class="text-danger">*</span></label></th>
+                        <td colspan="3">
+                            <input type="text" class="form-control is-invalid" maxlength="100" />
+                            <span class="text-danger">제목을 입력해 주세요.</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label class="control-label">내용</label></th>
+                        <td colspan="3"><textarea class="form-control" rows="4"></textarea></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="d-flex justify-content-end gap-2 mt-3">
+                <button type="button" class="btn btn-list">목록</button>
+                <button type="submit" class="btn btn-save">저장</button>
+            </div>
+        </form>
+    </div>
+    <div class="guide-code">
+        <button type="button" class="btn btn-sm btn-outline-secondary btn-copy">복사</button>
+<pre><code>&lt;form asp-action="Create" enctype="multipart/form-data"&gt;
+    &lt;div asp-validation-summary="ModelOnly" class="text-danger"&gt;&lt;/div&gt;
+
+    &lt;table class="table-layout" width="100%"&gt;
+        &lt;colgroup&gt;
+            &lt;col width="12%"&gt;&lt;col width="38%"&gt;&lt;col width="12%"&gt;&lt;col width="38%"&gt;
+        &lt;/colgroup&gt;
+        &lt;tbody&gt;
+            &lt;tr&gt;
+                &lt;th&gt;&lt;label class="control-label"&gt;구분 &lt;span class="text-danger"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;/th&gt;
+                &lt;td&gt;
+                    &lt;select asp-for="TYPE_CD" asp-items="ViewBag.TypeCodes" class="form-select"&gt;
+                        &lt;option value=""&gt;선택&lt;/option&gt;
+                    &lt;/select&gt;
+                    &lt;span asp-validation-for="TYPE_CD" class="text-danger"&gt;&lt;/span&gt;
+                &lt;/td&gt;
+                &lt;th&gt;&lt;label class="control-label"&gt;요청일&lt;/label&gt;&lt;/th&gt;
+                &lt;td&gt;&lt;input asp-for="REQ_DATE" class="form-control" /&gt;&lt;/td&gt;
+            &lt;/tr&gt;
+            &lt;tr&gt;
+                &lt;th&gt;&lt;label class="control-label"&gt;제목&lt;/label&gt;&lt;/th&gt;
+                &lt;td colspan="3"&gt;&lt;input asp-for="TITLE" class="form-control" maxlength="100" /&gt;&lt;/td&gt;
+            &lt;/tr&gt;
+        &lt;/tbody&gt;
+    &lt;/table&gt;
+
+    &lt;div class="d-flex justify-content-end gap-2 mt-3"&gt;
+        &lt;a asp-action="Index" class="btn btn-list"&gt;목록&lt;/a&gt;
+        &lt;button type="submit" class="btn btn-save"&gt;저장&lt;/button&gt;
+    &lt;/div&gt;
+&lt;/form&gt;</code></pre>
+    </div>
+    <div class="alert alert-warning mt-3 mb-0">
+        <strong>참고:</strong> Issue, Req, Contract, Vendor의 입력 화면은 <code>table-create</code> 클래스를 쓰며, 스타일은 화면마다 각 cshtml 안에 직접 정의되어 있습니다.
+        table.css 의 <code>table-create</code> 스타일은 주석 처리되어 있으므로, 새 화면에서 이 클래스만 지정하면 스타일이 적용되지 않습니다.
+        이 가이드는 공통 CSS에 정의된 <code>table-layout</code>을 기준으로 안내합니다.
+    </div>
+</section>
+
+@* ───────────────────────── 배지 · 상태 카드 ───────────────────────── *@
+<section id="sec-badge" class="guide-section">
+    <h3>배지 · 상태 카드</h3>
+    <p class="guide-desc">진행상태는 <code>badge bg-*</code>, 대시보드 KPI는 <code>card h-100</code> + 색상 카드(<code>blueCard</code> 등)를 사용합니다.</p>
+    <div class="guide-preview">
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <span class="badge bg-primary">진행중</span>
+            <span class="badge bg-info">접수</span>
+            <span class="badge bg-warning">검토중</span>
+            <span class="badge bg-success">승인</span>
+            <span class="badge bg-danger">반려</span>
+            <span class="badge bg-secondary">완료</span>
+        </div>
+        <div class="row g-3">
+            <div class="col-6 col-xl-3">
+                <div class="card h-100 blueCard border-0"><div class="card-body">
+                    <div class="d-flex flex-column"><h5 class="card-title">접수</h5><p class="card-text">신규 요청</p></div>
+                    <p class="card-text display-5 text-end">12</p>
+                </div></div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card h-100 yellowCard border-0"><div class="card-body">
+                    <div class="d-flex flex-column"><h5 class="card-title">진행중</h5><p class="card-text">처리 중인 요청</p></div>
+                    <p class="card-text display-5 text-end">8</p>
+                </div></div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card h-100 greenCard border-0"><div class="card-body">
+                    <div class="d-flex flex-column"><h5 class="card-title">완료</h5><p class="card-text">이번 달 완료</p></div>
+                    <p class="card-text display-5 text-end">25</p>
+                </div></div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card h-100 redCard border-0"><div class="card-body">
+                    <div class="d-flex flex-column"><h5 class="card-title">지연</h5><p class="card-text">기한 초과</p></div>
+                    <p class="card-text display-5 text-end">3</p>
+                </div></div>
+            </div>
+        </div>
+    </div>
+    <div class="guide-code">
+        <button type="button" class="btn btn-sm btn-outline-secondary btn-copy">복사</button>
+<pre><code>&lt;span class="badge bg-primary"&gt;진행중&lt;/span&gt;
+&lt;span class="badge bg-secondary"&gt;완료&lt;/span&gt;
+
+&lt;div class="card h-100 blueCard border-0"&gt;
+    &lt;div class="card-body"&gt;
+        &lt;div class="d-flex flex-column"&gt;
+            &lt;h5 class="card-title"&gt;접수&lt;/h5&gt;
+            &lt;p class="card-text"&gt;신규 요청&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;p class="card-text display-5 text-end"&gt;12&lt;/p&gt;
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+</section>
+
+@* ───────────────────────── 페이징 ───────────────────────── *@
+<section id="sec-paging" class="guide-section">
+    <h3>페이징</h3>
+    <p class="guide-desc">목록 하단에 <code>_PagingPartial</code>을 넣습니다. 모델은 <code>IPagedResult</code>를 구현해야 하며, 현재 쿼리스트링(검색 조건)은 자동 유지됩니다. 전체 페이지가 1이면 표시되지 않습니다.</p>
+    <div class="guide-preview">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item"><a class="page-link" href="javascript:void(0)"><i class="bi bi-chevron-double-left"></i></a></li>
+                <li class="page-item"><a class="page-link" href="javascript:void(0)"><i class="bi bi-chevron-left"></i></a></li>
+                <li class="page-item"><a class="page-link" href="javascript:void(0)">1</a></li>
+                <li class="page-item active"><a class="page-link" href="javascript:void(0)">2</a></li>
+                <li class="page-item"><a class="page-link" href="javascript:void(0)">3</a></li>
+                <li class="page-item"><a class="page-link" href="javascript:void(0)"><i class="bi bi-chevron-right"></i></a></li>
+                <li class="page-item"><a class="page-link" href="javascript:void(0)"><i class="bi bi-chevron-double-right"></i></a></li>
+            </ul>
+        </nav>
+    </div>
+    <div class="guide-code">
+        <button type="button" class="btn btn-sm btn-outline-secondary btn-copy">복사</button>
+<pre><code>@@model PagedResult&lt;MyModel&gt;
+...
+&lt;partial name="_PagingPartial" model="Model" /&gt;</code></pre>
+    </div>
+</section>
+
+@* ───────────────────────── 토스트 ───────────────────────── *@
+<section id="sec-toast" class="guide-section">
+    <h3>토스트 알림</h3>
+    <p class="guide-desc">_Layout 에 정의된 전역 함수 <code>showToast(message, type)</code>를 사용합니다. type은 <code>'success'</code>(기본) 또는 그 외 값(빨간색)이며, 3초 후 자동으로 사라집니다.</p>
+    <div class="guide-preview">
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-save" onclick="showToast('저장되었습니다.')">성공 토스트</button>
+            <button type="button" class="btn btn-delete" onclick="showToast('처리 중 오류가 발생했습니다.', 'error')">오류 토스트</button>
+        </div>
+    </div>
+    <div class="guide-code">
+        <button type="button" class="btn btn-sm btn-outline-secondary btn-copy">복사</button>
+<pre><code>showToast('저장되었습니다.');
+showToast('처리 중 오류가 발생했습니다.', 'error');</code></pre>
+    </div>
+</section>
+
+@* ───────────────────────── 아이콘 ───────────────────────── *@
+<section id="sec-icon" class="guide-section">
+    <h3>아이콘</h3>
+    <p class="guide-desc">Bootstrap Icons 1.11.3 (CDN, _Layout 에서 로드)을 사용합니다. <code>&lt;i class="bi bi-이름"&gt;&lt;/i&gt;</code></p>
+    <div class="guide-preview">
+        <div class="row g-3 text-center">
+            @foreach (var icon in new[] { "search", "plus-lg", "pencil", "trash", "save", "list-ul", "file-earmark-excel", "paperclip", "download", "upload", "envelope", "person", "people", "calendar", "check-lg", "x-lg", "arrow-repeat", "chevron-right" })
+            {
+                <div class="col-4 col-md-2">
+                    <i class="bi bi-@icon" style="font-size:1.6rem;"></i>
+                    <div class="small text-muted mt-1">bi-@icon</div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@* ───────────────────────── 공통 JS ───────────────────────── *@
+<section id="sec-js" class="guide-section">
+    <h3>공통 JS 함수</h3>
+    <p class="guide-desc">wwwroot/js/common.js 및 _Layout 에서 전역으로 제공되는 함수입니다.</p>
+    <table class="table guide-table">
+        <thead><tr><th>함수</th><th>설명</th></tr></thead>
+        <tbody>
+            <tr><td><code>showToast(message, type)</code></td><td>우측 상단 토스트 알림 (_Layout)</td></tr>
+            <tr><td><code>formatPhoneNumber(phoneNumber)</code></td><td>전화번호 하이픈 포맷</td></tr>
+            <tr><td><code>NumberOnly(text)</code></td><td>숫자 외 문자 제거</td></tr>
+            <tr><td><code>enforceMinMaxValue(inputElement)</code></td><td>input의 min/max 범위 강제</td></tr>
+            <tr><td><code>formatDate(date)</code></td><td>날짜를 yyyy-MM-dd 문자열로 변환</td></tr>
+            <tr><td><code>initDateBox(selector, hiddenSelector, value)</code></td><td>DevExtreme DateBox 초기화 + hidden input 연동</td></tr>
+            <tr><td><code>initializeHtmlEditor(editorSelector, inputSelector, previewSelector)</code></td><td>DevExtreme HtmlEditor 초기화 (HtmlEditorTest 참고)</td></tr>
+        </tbody>
+    </table>
+</section>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.btn-copy').on('click', function () {
+                const $btn = $(this);
+                const text = $btn.siblings('pre').text();
+                navigator.clipboard.writeText(text).then(function () {
+                    $btn.text('복사됨');
+                    setTimeout(function () { $btn.text('복사'); }, 1500);
+                });
+            });
+        });
+    </script>
+}

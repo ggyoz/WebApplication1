@@ -190,7 +190,7 @@
     <partial name="_ToastPartial" />    
     
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/js/common.js"></script>
+    <script src="~/js/common.js" asp-append-version="true"></script>
     <script src="~/js/autocomplete.js"></script>
     <script src="~/js/lodash.js"></script>
     
@@ -243,20 +243,20 @@
             const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
     
             try {
-                const response = await fetch('@Url.Action("Logout", "Account")', {
+                // Area(QMS 등) 화면에서도 루트 컨트롤러로 가도록 area = "" 명시
+                const response = await fetch('@Url.Action("Logout", "Account", new { area = "" })', {
                     method: 'POST',
                     headers: {
                         'RequestVerificationToken': token, // 헤더에 토큰 포함
                         'Content-Type': 'application/x-www-form-urlencoded'
                     }
                 });
-    
+
                 if (response.ok) {
-                    window.location.href = '@Url.Action("Index", "Home")';
+                    window.location.href = '@Url.Action("Index", "Home", new { area = "" })';
                 } else {
-                    alert("로그아웃 중 오류가 발생했습니다.");
-                    console.error("Logout error:", error);
-                    alert("네트워크 오류가 발생했습니다.");
+                    console.error("Logout error:", response.status, response.url);
+                    alert("로그아웃 중 오류가 발생했습니다. (" + response.status + ")");
                 }
             }catch (error) {
                 console.error("Logout error:", error);
