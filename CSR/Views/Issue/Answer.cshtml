@@ -1,0 +1,96 @@
+@model IssueDept
+@{
+    var issueInfo = ViewBag.IssueInfo as IssueInfo;
+    ViewData["Title"] = "담당부서 답변 등록";
+}
+
+<partial name="_PageTitlePartial" />
+
+<div class="d-flex align-items-center mb-3">
+    <span class="badge bg-secondary px-3 py-2 me-3" style="font-size: 1rem; border-radius: 4px;">No. @issueInfo?.ISSUEID</span>
+    <h4 class="mb-0" style="font-weight: 700; font-size:130%; color: #333;">@issueInfo?.TITLE</h4>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">문제내용</div>
+    <div class="card-body content-display">
+        @Html.Raw(issueInfo?.CONTENTS_HTML)
+    </div>
+</div>
+
+<hr />
+<div class="row">
+    <div class="col-md-12">
+        <form asp-action="Answer" asp-route-issueDeptId="@Model.ISSUE_DEPTID" enctype="multipart/form-data" id="issueAnswerForm">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="ISSUE_DEPTID" />
+
+            <table class="table-create" width="100%">
+                <colgroup>
+                    <col width="10%"><col width="90%">
+                </colgroup>
+                <tbody>
+                    <tr>
+                        <th><label class="control-label">담당부서</label></th>
+                        <td>@Model.DeptName</td>
+                    </tr>
+                    <tr>
+                        <th style="vertical-align: top;"><label class="control-label">답변내용</label></th>
+                        <td>
+                            <span asp-validation-for="ANSWER_HTML" class="text-danger"></span>
+                            <div class="html-editor"></div>
+                            <input type="hidden" asp-for="ANSWER_HTML" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label class="control-label">첨부파일</label></th>
+                        <td>
+                            <div id="file-uploader"></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="button-area text-end mt-5 m-3">
+                <input type="submit" value="답변등록" class="btn btn-primary" />
+                <a asp-action="Details" asp-route-id="@Model.ISSUEID" class="btn btn-list">취소</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .table-create { border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; margin-bottom: 20px; width: 100%; }
+        .table-create th { background-color: #f8f9fa; font-weight: bold; padding: 12px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; vertical-align: middle; }
+        .table-create td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        #file-uploader .dx-fileuploader-input-wrapper { min-height: 120px; border: 2px dashed #ccc; padding: 20px; background-color: #f8f9fa; }
+        .html-editor .dx-htmleditor-content { white-space: normal; word-break: break-word; background-color: #ffffff; }
+        .content-display img { max-width: 100%; height: auto; }
+    </style>
+
+    <script>
+        $(function () {
+            initializeHtmlEditor('.html-editor', 'input[name="@Html.NameFor(m => m.ANSWER_HTML)"]', null);
+
+            $("#file-uploader").dxFileUploader({
+                name: 'newFiles',
+                multiple: true,
+                uploadMode: 'useForm',
+                allowCanceling: true,
+                maxFileSize: 4000000
+            });
+
+            $('#issueAnswerForm').on('submit', function (e) {
+                const contents = $('input[name="ANSWER_HTML"]').val();
+                if (!contents || contents === "" || contents === "<p><br></p>") {
+                    alert('답변내용을 입력해주세요.');
+                    e.preventDefault();
+                    return false;
+                }
+                return true;
+            });
+        });
+    </script>
+}

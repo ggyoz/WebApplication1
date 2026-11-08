@@ -1,0 +1,230 @@
+@model IssueInfo
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "공정문제점 상세";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isAdmin = User.IsInRole("R3") || User.IsInRole("R4");
+    var isWriter = currentUserId == Model.REQUSERID;
+
+    var sessionDeptCd = Context.Session.GetString("DeptCd");
+    var sessionOfficeCd = Context.Session.GetString("OfficeCd");
+    var sessionTeamCd = Context.Session.GetString("TeamCd");
+
+    bool CanAnswer(IssueDept d) =>
+        isAdmin ||
+        (!string.IsNullOrEmpty(sessionTeamCd) && d.DEPTCD == sessionTeamCd) ||
+        (!string.IsNullOrEmpty(sessionOfficeCd) && d.DEPTCD == sessionOfficeCd) ||
+        (!string.IsNullOrEmpty(sessionDeptCd) && d.DEPTCD == sessionDeptCd);
+}
+
+<div class="d-flex justify-content-between">
+    <div class="text-start">
+        <partial name="_PageTitlePartial" />
+    </div>
+    <div class="text-end">
+        @if (isWriter && Model.PROC_STATUS == "REG")
+        {
+            <a asp-action="Edit" asp-route-id="@Model.ISSUEID" class="btn btn-outline-secondary">수정</a>
+        }
+        <a asp-action="Index" class="btn btn-list">목록</a>
+    </div>
+</div>
+
+<div class="d-flex align-items-center mb-3">
+    <span class="badge bg-secondary px-3 py-2 me-3" style="font-size: 1rem; border-radius: 4px;">No. @Model.ISSUEID</span>
+    <span class="badge @(Model.PROC_STATUS == "CLOSED" ? "bg-secondary" : "bg-primary") me-3" style="font-size: 1rem;">@Model.ProcStatusName</span>
+    <h4 class="mb-0" style="font-weight: 700; font-size:130%; color: #333;">@Model.TITLE</h4>
+</div>
+
+<hr />
+<div class="row">
+    <div class="col-md-12">
+        <table class="table-layout Details" style="width:100%">
+            <colgroup>
+                <col width="8%"><col width="18%"><col width="8%"><col width="18%">
+                <col width="8%"><col width="18%"><col width="8%"><col width="18%">
+            </colgroup>
+            <tr>
+                <th><label>작성자</label></th>
+                <td>@Model.ReqUserName</td>
+                <th><label>소속</label></th>
+                <td>
+                    @{
+                        var orgParts = new[] { Model.CorpName, Model.DeptName, Model.OfficeName, Model.TeamName };
+                        var organization = string.Join(" / ", orgParts.Where(p => !string.IsNullOrEmpty(p)));
+                    }
+                    @organization
+                </td>
+                <th><label>단계</label></th>
+                <td>@Model.StageName</td>
+                <th><label>문제유형</label></th>
+                <td>@Model.IssueTypeName</td>
+            </tr>
+            <tr>
+                <th><label>공정명/라인명</label></th>
+                <td>@Model.PROCESS_NAME</td>
+                <th><label>설비명</label></th>
+                <td>@Model.EQUIPMENT_NAME</td>
+                <th><label>긴급도</label></th>
+                <td>@Model.PriorityName</td>
+                <th><label>문제발생일</label></th>
+                <td>@Model.OCCUR_DATE.ToString("yyyy-MM-dd")</td>
+            </tr>
+            <tr>
+                <th><label>답변요구일</label></th>
+                <td>@(Model.DUEDATE.HasValue ? Model.DUEDATE.Value.ToString("yyyy-MM-dd") : "미정")</td>
+                <th><label>담당부서 답변현황</label></th>
+                <td>@Model.AnsweredDeptCount / @Model.TotalDeptCount</td>
+                <th><label>종결일</label></th>
+                <td>@(Model.CLOSE_DATE.HasValue ? Model.CLOSE_DATE.Value.ToString("yyyy-MM-dd") : "")</td>
+                <th><label>종결처리자</label></th>
+                <td>@Model.CloseUserName</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">문제내용</div>
+    <div class="card-body content-display">
+        @Html.Raw(Model.CONTENTS_HTML)
+    </div>
+</div>
+
+@{
+    var regFiles = Model.AttachFiles.Where(f => f.FILE_TYPE == "REG").ToList();
+}
+@if (regFiles.Any())
+{
+    <div class="card mt-4">
+        <div class="card-header">첨부파일</div>
+        <ul class="list-group list-group-flush">
+            @foreach (var file in regFiles)
+            {
+                <li class="list-group-item">
+                    <a asp-action="DownloadFile" asp-route-id="@file.FILEID">@file.REAL_FILENAME</a>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+<h5 class="mt-4">담당부서 답변</h5>
+@foreach (var dept in Model.DeptAnswers)
+{
+    var deptFiles = Model.AttachFiles.Where(f => f.ISSUE_DEPTID == dept.ISSUE_DEPTID).ToList();
+    <div class="card mt-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <strong>@dept.DeptName</strong>
+                <span class="badge @(dept.ANSWER_STATUS == "DONE" ? "bg-success" : "bg-secondary") ms-2">@dept.AnswerStatusName</span>
+            </div>
+            @if (dept.ANSWER_STATUS != "DONE" && CanAnswer(dept) && Model.PROC_STATUS != "CLOSED")
+            {
+                <a asp-action="Answer" asp-route-issueDeptId="@dept.ISSUE_DEPTID" class="btn btn-sm btn-primary">답변하기</a>
+            }
+        </div>
+        @if (dept.ANSWER_STATUS == "DONE")
+        {
+            <div class="card-body content-display">
+                @Html.Raw(dept.ANSWER_HTML)
+                @if (deptFiles.Any())
+                {
+                    <ul class="list-group mt-3">
+                        @foreach (var file in deptFiles)
+                        {
+                            <li class="list-group-item">
+                                <a asp-action="DownloadFile" asp-route-id="@file.FILEID">@file.REAL_FILENAME</a>
+                            </li>
+                        }
+                    </ul>
+                }
+                <div class="text-muted mt-2" style="font-size:0.9em;">
+                    답변자: @dept.AnswerUserName / 답변일: @(dept.ANSWER_DATE.HasValue ? dept.ANSWER_DATE.Value.ToString("yyyy-MM-dd HH:mm") : "")
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (Model.PROC_STATUS == "ALL_ANS" && (isWriter || isAdmin))
+{
+    <div class="card mt-4">
+        <div class="card-header">종결처리</div>
+        <div class="card-body">
+            <form asp-action="Close" asp-route-id="@Model.ISSUEID" method="post" onsubmit="return confirm('모든 부서 답변을 확인했습니다. 종결 처리하시겠습니까?');">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label">종결의견</label>
+                    <textarea name="closeRemark" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="text-end">
+                    <button type="submit" class="btn btn-warning">종결</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<!-- 히스토리 영역 -->
+<div class="mt-4">
+    <div class="justify-content-between border-bottom mb-3" role="button" data-bs-toggle="collapse" data-bs-target="#historyCollapse" aria-expanded="false" style="cursor: pointer;">
+        <h1 class="m-3" style="font-weight:500; font-size:110%">이력 <span style="font-size: 0.8em;">▽</span></h1>
+    </div>
+    <div class="collapse" id="historyCollapse">
+        @if (Model.History.Any())
+        {
+            @foreach (var hist in Model.History)
+            {
+                <div class="card mb-2">
+                    <div class="card-header">
+                        <span class="card-text1"><strong>@hist.HISTORY_REASON</strong></span>
+                        <span class="card-text1 ms-2"><strong>등록자:</strong> @hist.RegUserName</span>
+                        <span class="card-text1 ms-2"><strong>등록일:</strong> @hist.REG_DATE.ToString("yyyy-MM-dd HH:mm")</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="content-display">
+                            @Html.Raw(hist.CONTENTS_HTML)
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="p-3"><p>이력이 없습니다.</p></div>
+        }
+    </div>
+</div>
+
+<!-- 버튼 영역 -->
+<div class="d-flex justify-content-between align-items-center mt-5">
+    <div>
+        @if (isWriter && Model.PROC_STATUS == "REG")
+        {
+            <form asp-action="Delete" asp-route-id="@Model.ISSUEID" method="post" onsubmit="return confirm('삭제하시겠습니까?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger">삭제</button>
+            </form>
+        }
+    </div>
+    <div>
+        <a asp-action="Index" class="btn btn-list">목록</a>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .card-text1 {
+            background-color: #dbe3e8;
+            border-radius: 10rem;
+            line-height: 1;
+            padding: .4em 1em .4em 1em;
+            display: inline-block;
+        }
+        .table-layout.Details td { padding: 8px 12px; }
+        .table-layout.Details label { font-weight: bold; }
+        .content-display img { max-width: 100%; height: auto; }
+    </style>
+}

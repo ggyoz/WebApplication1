@@ -1,0 +1,113 @@
+@model PagedResult<IssueInfo>
+
+@{
+    ViewData["Title"] = "공정문제점 관리";
+}
+
+<partial name="_PageTitlePartial" />
+
+<div class="card search-area">
+    <form asp-action="Index" method="get">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-4 col-xl-3">
+                    <label class="form-label fw-bold">제목</label>
+                    <input type="text" name="searchValue" value="@ViewData["SearchValue"]" class="form-control" maxlength="50" />
+                </div>
+                <div class="col-12 col-md-4 col-xl-2">
+                    <label class="form-label fw-bold">단계</label>
+                    <select asp-items="ViewBag.StageCodes" class="form-select" name="stageCd">
+                        <option value="">전체</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-4 col-xl-2">
+                    <label class="form-label fw-bold">문제유형</label>
+                    <select asp-items="ViewBag.IssueTypeCodes" class="form-select" name="issueTypeCd">
+                        <option value="">전체</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-4 col-xl-2">
+                    <label class="form-label fw-bold">진행상태</label>
+                    <select asp-items="ViewBag.ProcStatusCodes" class="form-select" name="procStatusCd">
+                        <option value="">전체</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-4 col-xl-2">
+                    <label class="form-label fw-bold">긴급도</label>
+                    <select asp-items="ViewBag.PriorityCodes" class="form-select" name="priorityCd">
+                        <option value="">전체</option>
+                    </select>
+                </div>
+                <div class="col-12 col-xl-1 d-flex align-items-end">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="assignedOnly" value="true" id="assignedOnly"
+                               @(ViewData["AssignedOnly"] as bool? == true ? "checked" : "") />
+                        <label class="form-check-label" for="assignedOnly">우리 부서 답변건만</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center mt-3">
+                <button type="submit" class="btn btn-primary search-btn px-3">검색</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between">
+    <div class="text-start">
+        <span class="text-muted">
+            Total: <strong class="text-primary">@Model.TotalCount</strong> 건
+        </span>
+    </div>
+    <div class="text-end">
+        <a asp-action="Create" class="btn btn-add">공정문제점 등록</a>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table board-tabl">
+        <thead class="table-light">
+            <tr>
+                <th class="d-none d-lg-table-cell">번호</th>
+                <th>제목</th>
+                <th class="d-none d-lg-table-cell">단계</th>
+                <th class="d-none d-lg-table-cell">문제유형</th>
+                <th class="d-none d-lg-table-cell">작성자</th>
+                <th class="d-none d-md-table-cell">발생일</th>
+                <th class="d-none d-md-table-cell">답변요구일</th>
+                <th class="d-none d-lg-table-cell">담당부서 답변현황</th>
+                <th>진행상태</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Any())
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr onclick="window.location.href = '@Url.Action("Details", "Issue", new { id = item.ISSUEID })';" style="cursor:pointer;">
+                        <td class="d-none d-lg-table-cell">@item.ISSUEID</td>
+                        <td>@(item.TITLE != null && item.TITLE.Length > 30 ? item.TITLE.Substring(0, 30) + "..." : item.TITLE)</td>
+                        <td class="d-none d-lg-table-cell">@item.StageName</td>
+                        <td class="d-none d-lg-table-cell">@item.IssueTypeName</td>
+                        <td class="d-none d-lg-table-cell">@item.ReqUserName</td>
+                        <td class="d-none d-md-table-cell">@item.OCCUR_DATE.ToString("yyyy-MM-dd")</td>
+                        <td class="d-none d-md-table-cell">@(item.DUEDATE.HasValue ? item.DUEDATE.Value.ToString("yyyy-MM-dd") : "")</td>
+                        <td class="d-none d-lg-table-cell">@item.AnsweredDeptCount / @item.TotalDeptCount</td>
+                        <td>
+                            <span class="badge @(item.PROC_STATUS == "CLOSED" ? "bg-secondary" : "bg-primary")">@item.ProcStatusName</span>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="9" class="text-center">데이터가 없습니다.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_PagingPartial" model="Model" />

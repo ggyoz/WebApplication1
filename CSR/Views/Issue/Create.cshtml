@@ -1,0 +1,221 @@
+@model IssueInfo
+
+@{
+    ViewData["Title"] = "공정문제점 등록";
+}
+
+<partial name="_PageTitlePartial" />
+
+<hr />
+<div class="row">
+    <div class="col-md-12">
+        <form asp-action="Create" enctype="multipart/form-data" id="issueCreateForm">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="CORCD" />
+            <input type="hidden" asp-for="DEPTCD" />
+            <input type="hidden" asp-for="OFFICECD" />
+            <input type="hidden" asp-for="TEAMCD" />
+            <input type="hidden" asp-for="REG_USERID" />
+            <input type="hidden" asp-for="REQUSERID" />
+
+            <table class="table-create" width="100%">
+                <colgroup>
+                    <col width="8%">
+                    <col width="15%">
+                    <col width="8%">
+                    <col width="15%">
+                    <col width="8%">
+                    <col width="15%">
+                    <col width="8%">
+                    <col width="15%">
+                </colgroup>
+                <tbody>
+                    <tr>
+                        <th><label>작성자</label></th>
+                        <td><input asp-for="ReqUserName" class="form-control" readonly /></td>
+                        <th><label>소속</label></th>
+                        <td colspan="3">
+                            @{
+                                var orgParts = new[] { Model.CorpName, Model.DeptName, Model.OfficeName, Model.TeamName };
+                                var organization = string.Join(" / ", orgParts.Where(p => !string.IsNullOrEmpty(p)));
+                            }
+                            <input type="text" class="form-control" value="@organization" readonly />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label class="control-label">단계</label></th>
+                        <td>
+                            <select asp-for="STAGE_CD" asp-items="ViewBag.StageCodes" class="form-select">
+                                <option value="">선택</option>
+                            </select>
+                            <span asp-validation-for="STAGE_CD" class="text-danger"></span>
+                        </td>
+                        <th><label class="control-label">문제유형</label></th>
+                        <td>
+                            <select asp-for="ISSUE_TYPE_CD" asp-items="ViewBag.IssueTypeCodes" class="form-select">
+                                <option value="">선택</option>
+                            </select>
+                        </td>
+                        <th><label class="control-label">긴급도</label></th>
+                        <td>
+                            <select asp-for="PRIORITYCD" asp-items="ViewBag.PriorityCodes" class="form-select">
+                                <option value="">선택</option>
+                            </select>
+                            <span asp-validation-for="PRIORITYCD" class="text-danger"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label class="control-label">공정명/라인명</label></th>
+                        <td><input asp-for="PROCESS_NAME" class="form-control" maxlength="100" /></td>
+                        <th><label class="control-label">설비명</label></th>
+                        <td colspan="5"><input asp-for="EQUIPMENT_NAME" class="form-control" maxlength="100" /></td>
+                    </tr>
+                    <tr>
+                        <th><label class="control-label">문제발생일</label></th>
+                        <td>
+                            <div id="OccurDate"></div>
+                            <input asp-for="OCCUR_DATE" type="hidden" id="hiddenOccurDate" />
+                            <span asp-validation-for="OCCUR_DATE" class="text-danger"></span>
+                        </td>
+                        <th><label class="control-label">답변요구일</label></th>
+                        <td colspan="5">
+                            <div id="DueDate"></div>
+                            <input asp-for="DUEDATE" type="hidden" id="hiddenDueDate" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label class="control-label">제목</label></th>
+                        <td colspan="7">
+                            <input asp-for="TITLE" class="form-control" maxlength="200" />
+                            <span asp-validation-for="TITLE" class="text-danger"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style="vertical-align: top;"><label class="control-label">담당부서</label></th>
+                        <td colspan="7">
+                            <div class="border rounded p-3 bg-light" style="max-height:260px; overflow-y:auto;">
+                                <partial name="_DeptCheckboxTree" model="ViewBag.DeptTree as List<CSR.Models.Dept>" view-data='new ViewDataDictionary(ViewData) { ["IsRoot"] = true }' />
+                            </div>
+                            <small class="text-muted">이 문제점에 답변해야 할 부서를 1개 이상 선택하세요.</small>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style="vertical-align: top;"><label class="control-label">문제내용</label></th>
+                        <td colspan="7">
+                            <span asp-validation-for="CONTENTS_HTML" class="text-danger"></span>
+                            <div class="html-editor"></div>
+                            <input type="hidden" asp-for="CONTENTS_HTML" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><label class="control-label">첨부파일</label></th>
+                        <td colspan="7">
+                            <div id="file-uploader"></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="button-area text-end mt-5 m-3">
+                <input type="submit" value="저장" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-list">목록</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .table-create {
+            border-top: 1px solid #ccc;
+            border-bottom: 1px solid #ccc;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        .table-create th {
+            background-color: #f8f9fa;
+            color: #333;
+            font-weight: bold;
+            padding: 12px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: right;
+            vertical-align: middle;
+        }
+        .table-create td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+        #file-uploader .dx-fileuploader-input-wrapper {
+            min-height: 120px;
+            border: 2px dashed #ccc;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .html-editor .dx-htmleditor-content {
+            white-space: normal;
+            word-break: break-word;
+            background-color: #ffffff;
+        }
+        .dx-htmleditor-content img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+
+    <script>
+        $(function () {
+            var today = new Date();
+            var after7day = new Date();
+            after7day.setDate(today.getDate() + 7);
+
+            initDateBox('#OccurDate', '#hiddenOccurDate', today);
+            initDateBox('#DueDate', '#hiddenDueDate', after7day);
+
+            initializeHtmlEditor('.html-editor', 'input[name="@Html.NameFor(m => m.CONTENTS_HTML)"]', null);
+
+            $("#file-uploader").dxFileUploader({
+                name: 'files',
+                multiple: true,
+                uploadMode: 'useForm',
+                allowCanceling: true,
+                maxFileSize: 4000000
+            });
+
+            $('#issueCreateForm').on('submit', function (e) {
+                const fields = [
+                    { id: '#STAGE_CD', label: '단계' },
+                    { id: '#hiddenOccurDate', label: '문제발생일' },
+                    { id: '#PRIORITYCD', label: '긴급도' },
+                    { id: 'input[name="TITLE"]', label: '제목' }
+                ];
+
+                for (const field of fields) {
+                    const $el = $(field.id);
+                    if (!$el.val() || $el.val().trim() === "") {
+                        alert(field.label + '을(를) 입력해주세요.');
+                        $el.focus();
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+
+                if ($('input[name="deptCds"]:checked').length === 0) {
+                    alert('담당부서를 1개 이상 선택해주세요.');
+                    e.preventDefault();
+                    return false;
+                }
+
+                const contents = $('input[name="CONTENTS_HTML"]').val();
+                if (!contents || contents === "" || contents === "<p><br></p>") {
+                    alert('문제내용을 입력해주세요.');
+                    e.preventDefault();
+                    return false;
+                }
+
+                return true;
+            });
+        });
+    </script>
+}
