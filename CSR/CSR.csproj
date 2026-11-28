@@ -1,9 +1,13 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>9d4c68c0-86cf-4448-afde-814fa2a4e112</UserSecretsId>
+    <!-- Swagger 문서에 /// 주석을 쓰기 위해 XML 문서 생성. 주석 없는 public 멤버 경고(CS1591)는 끈다 -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,9 +15,25 @@
     <PackageReference Include="Dapper" Version="2.1.66" />
     <PackageReference Include="Dapper.Oracle" Version="2.0.2" />    
     <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.1" />    
-    <PackageReference Include="MailKit" Version="4.16.0" />
+    <PackageReference Include="MailKit" Version="4.16.0" />    
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.11" />
     <PackageReference Include="Oracle.ManagedDataAccess.Core" Version="23.26.0" />
     <PackageReference Include="Supabase" Version="1.1.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- BMS 파일 암복호화 라이브러리 (.NET Framework 4.7.2 래퍼, 실제 암복호화는 SetDllPath 로 지정하는 네이티브 DLL이 수행) -->
+    <Reference Include="BMSCryptoCoreLibrary">
+      <HintPath>lib\BMSCryptoCoreLibrary.dll</HintPath>
+    </Reference>
+    <!-- BMS 설정 파일과 64비트 네이티브 DLL. 빌드/배포 출력의 lib\ 아래로 복사한다 (BmsCryptoService 가 직접 호출) -->
+    <None Update="lib\Lib_CryptoInfo.cfg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="lib\BMSCryptoCore_x64.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

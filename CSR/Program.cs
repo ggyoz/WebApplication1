@@ -4,7 +4,10 @@ using System.Data;
 using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using System;
+using System.Text;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using CSR.Data;
@@ -34,6 +37,29 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.LogoutPath = "/Account/Logout";
         options.ExpireTimeSpan = TimeSpan.FromDays(1);
         options.SlidingExpiration = true;
+    })
+    // 외부 프로젝트(Next.js 서버)용 API 인증. 기본 스킴은 쿠키 그대로이고,
+    // [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]를 붙인 API에서만 사용한다.
+    .AddJwtBearer(options =>
+    {
+        // 서명 키는 Git에 올라가지 않도록 appsettings.json이 아닌 User Secrets(개발) / 환경변수 Jwt__Key(운영)에 둔다.
+        var jwtKey = builder.Configuration["Jwt:Key"];
+        if (string.IsNullOrEmpty(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+        {
+            throw new InvalidOperationException("Jwt:Key가 설정되지 않았거나 32byte 미만입니다. User Secrets 또는 환경변수 Jwt__Key를 확인해주세요.");
+        }
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
     });
 
 
@@ -61,6 +87,45 @@ builder.Services.AddControllersWithViews(options =>
 })
     .AddViewLocalization()                                              // 뷰에서 다국어를 지원하도록 설정
     .AddDataAnnotationsLocalization();                                  // 데이터 유효성 검사 메시지에서 다국어를 지원하도록 설정
+
+// 외부 API Swagger 문서 (/swagger)
+// [ApiExplorerSettings(GroupName = "external")]가 붙은 컨트롤러만 문서에 포함한다 (내부 화면용 API는 제외).
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("external", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "CSR 외부 API",
+        Version = "v1",
+        Description = "외부 프로젝트(Next.js 서버)용 API. 먼저 /api/AccountApi/login 으로 토큰을 받은 뒤 우측 상단 Authorize에 입력한다."
+    });
+
+    options.DocInclusionPredicate((docName, apiDescription) => apiDescription.GroupName == docName);
+
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml"));
+
+    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "로그인 응답의 token 값만 입력 (Bearer 접두어 없이)"
+    });
+
+    options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    {
+        {
+            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            {
+                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                {
+                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 // 데이터 보호 서비스 추가 (앱 재시작 시 기존 쿠키 유지)
 // builder.Services.AddDataProtection()
@@ -116,6 +181,24 @@ builder.Services.AddScoped<IDbConnection>(sp =>
         throw new InvalidOperationException("OracleConnection 연결 문자열이 설정되지 않았습니다. appsettings.json을 확인해주세요.");
     }
     
+    var connection = new OracleConnection(connectionString);
+    connection.Open();
+    return connection;
+});
+
+// SYSADM 계정으로 같은 오라클(SYERP)에 접속하는 두번째 커넥션.
+// 기본 IDbConnection(ITSM 계정)과 구분하기 위해 키드 서비스로 등록.
+// 사용처: [FromKeyedServices("SysAdm")] IDbConnection sysAdmConnection 형태로 생성자에 주입
+builder.Services.AddKeyedScoped<IDbConnection>("SysAdm", (sp, key) =>
+{
+    var configuration = sp.GetRequiredService<IConfiguration>();
+    var connectionString = configuration.GetConnectionString("SysAdmConnection");
+
+    if (string.IsNullOrEmpty(connectionString))
+    {
+        throw new InvalidOperationException("SysAdmConnection 연결 문자열이 설정되지 않았습니다. appsettings.json을 확인해주세요.");
+    }
+
     var connection = new OracleConnection(connectionString);
     connection.Open();
     return connection;
@@ -222,8 +305,15 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 
 if(app.Environment.IsDevelopment()){
-    
+
      app.UseDeveloperExceptionPage();
+
+     // Swagger는 개발 환경에서만 노출한다.
+     app.UseSwagger();
+     app.UseSwaggerUI(options =>
+     {
+         options.SwaggerEndpoint("/swagger/external/swagger.json", "CSR 외부 API v1");
+     });
 
 } else {
     app.UseExceptionHandler("/Home/Error");
@@ -258,6 +348,10 @@ app.UseSession(); // 세션 미들웨어 추가
 
 app.UseAuthentication(); // 인증 미들웨어 추가
 app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",

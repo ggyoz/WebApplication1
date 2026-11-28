@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
@@ -17,11 +18,13 @@ namespace CSR.Areas.QMS.Controllers
     {
         private readonly IWarrantyClaimService _warrantyClaimService;
         private readonly UserService _userService;
+        private readonly BmsCryptoService _bmsCryptoService;
 
-        public WarrantyClaimController(IWarrantyClaimService warrantyClaimService, UserService userService)
+        public WarrantyClaimController(IWarrantyClaimService warrantyClaimService, UserService userService, BmsCryptoService bmsCryptoService)
         {
             _warrantyClaimService = warrantyClaimService;
             _userService = userService;
+            _bmsCryptoService = bmsCryptoService;
         }
 
         public async Task<IActionResult> Index(
@@ -176,18 +179,29 @@ namespace CSR.Areas.QMS.Controllers
 
             try
             {
-                using var stream = new MemoryStream();
-                file.CopyTo(stream);
+                byte[] content;
+                using (var uploaded = new MemoryStream())
+                {
+                    await file.CopyToAsync(uploaded);
+                    content = uploaded.ToArray();
+                }
+
+                // BMS 문서보안으로 암호화된 파일이면 복호화 (정상 xlsx 는 그대로)
+                content = _bmsCryptoService.DecryptExcelIfNeeded(content, file.FileName);
+
+                using var stream = new MemoryStream(content);
                 using var workbook = new XLWorkbook(stream);
                 var worksheet = workbook.Worksheet(1);
                 var rows = worksheet.RangeUsed().RowsUsed().Skip(1); // 헤더 행 제외
 
-                // 12wm샘플데이터.tsv 기준 컬럼 순서 (1-based):
-                // 1 CSRS_ID(무시), 2 CORCD(무시, 로그인 사용자 값 사용), 3 BIZCD(무시, 로그인 사용자 값 사용),
-                // 4 TYPE, 5 VINNO, 6 PROJECT_NAME, 7 PARTNO, 8 RPARTNO,
-                // 9 PARTNM, 10 SYSTEM, 11 BAD_TYPE, 12 RO_DESC, 13 NOTE, 14 DTC01, 15 DTC02, 16 DTC03,
-                // 17 PROD_DATE, 18 SAL_DATE, 19 REPAIR_DATE, 20 REG_DATE, 21 USE_MON, 22 USAGE_DAYS, 23 MILE_KM,
-                // 24 RONO, 25 RONO_CODE, 26 REP_PART_LOC, 27 PROD_CORP, 28 RESERVE09, 29 RESERVE10, 30 RESERVE03, 31 BASE_YM
+                // 엑셀 다운로드(ExportToExcel)와 같은 33칸 형식 기준 컬럼 순서 (1-based):
+                // 1 No.(무시), 2 TYPE, 3 VINNO, 4 PROJECT_NAME, 5 PARTNO, 6 RPARTNO, 7 PARTNM, 8 SYSTEM,
+                // 9 BAD_TYPE, 10 RO_DESC, 11 NOTE, 12 DTC01, 13 DTC02, 14 DTC03,
+                // 15 PROD_DATE, 16 생산월(무시), 17 SAL_DATE, 18 판매월(무시), 19 REPAIR_DATE, 20 수리월(무시),
+                // 21 REG_DATE, 22 확정월(무시), 23 USE_MON, 24 USAGE_DAYS, 25 MILE_KM,
+                // 26 RONO, 27 RONO_CODE, 28 REP_PART_LOC, 29 PROD_CORP, 30 RESERVE09, 31 RESERVE10, 32 RESERVE03, 33 BASE_YM
+                // CORCD/BIZCD 는 엑셀에 없고 로그인 사용자 값을 사용한다.
+                // ※ 12wm샘플데이터.tsv(31칸, 날짜 17~20 연속)와는 형식이 다르다.
                 foreach (var row in rows)
                 {
                     var claim = new WarrantyClaim
@@ -212,17 +226,17 @@ namespace CSR.Areas.QMS.Controllers
                         SAL_DATE = GetCellDate(row.Cell(17)),
                         REPAIR_DATE = GetCellDate(row.Cell(19)),
                         REG_DATE = GetCellDate(row.Cell(21)),
-                        USE_MON = GetCellLong(row.Cell(21)),
-                        USAGE_DAYS = GetCellLong(row.Cell(23)),
-                        MILE_KM = GetCellLong(row.Cell(24)),
-                        RONO = GetCellString(row.Cell(25), normalizeAt: false),
-                        RONO_CODE = GetCellString(row.Cell(26), normalizeAt: false),
-                        REP_PART_LOC = GetCellString(row.Cell(27)),
-                        PROD_CORP = GetCellString(row.Cell(28)),
-                        RESERVE09 = GetCellString(row.Cell(29)),
-                        RESERVE10 = GetCellString(row.Cell(30)),
-                        RESERVE03 = GetCellString(row.Cell(31)),
-                        BASE_YM = GetCellString(row.Cell(32))
+                        USE_MON = GetCellLong(row.Cell(23)),
+                        USAGE_DAYS = GetCellLong(row.Cell(24)),
+                        MILE_KM = GetCellLong(row.Cell(25)),
+                        RONO = GetCellString(row.Cell(26), normalizeAt: false),
+                        RONO_CODE = GetCellString(row.Cell(27), normalizeAt: false),
+                        REP_PART_LOC = GetCellString(row.Cell(28)),
+                        PROD_CORP = GetCellString(row.Cell(29)),
+                        RESERVE09 = GetCellString(row.Cell(30)),
+                        RESERVE10 = GetCellString(row.Cell(31)),
+                        RESERVE03 = GetCellString(row.Cell(32)),
+                        BASE_YM = GetCellString(row.Cell(33))
                     };
 
                     if (!string.IsNullOrEmpty(claim.VINNO) || !string.IsNullOrEmpty(claim.RONO_CODE))
@@ -268,13 +282,29 @@ namespace CSR.Areas.QMS.Controllers
         {
             var value = cell.GetValue<string>()?.Trim();
             if (string.IsNullOrEmpty(value)) return null;
-            if (normalizeAt && value == "@") return null;
+            //if (normalizeAt && value == "@") return null;
             return value;
         }
 
+        // 텍스트 셀 날짜를 읽을 때 허용하는 형식 (TSV/CSV를 붙여넣은 엑셀은 날짜가 텍스트로 들어오는 경우가 많다)
+        private static readonly string[] DateFormats =
+        {
+            "yyyy-MM-dd", "yyyy.MM.dd", "yyyy/MM/dd", "yyyyMMdd",
+            "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy.MM.dd HH:mm:ss", "yyyy/MM/dd HH:mm:ss"
+        };
+
+        // ClosedXML 의 TryGetValue<DateTime> 은 날짜 셀/숫자(일련번호) 셀만 변환하고 텍스트 셀은 실패하므로,
+        // 실패하면 셀 문자열을 DateFormats 로 한 번 더 파싱한다.
         private static DateTime? GetCellDate(IXLCell cell)
         {
-            return cell.TryGetValue(out DateTime value) ? value : (DateTime?)null;
+            if (cell.TryGetValue(out DateTime value)) return value;
+
+            var text = cell.GetValue<string>()?.Trim();
+            if (string.IsNullOrEmpty(text) || text == "@") return null;
+
+            return DateTime.TryParseExact(text, DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
+                ? parsed
+                : (DateTime?)null;
         }
 
         private static long? GetCellLong(IXLCell cell)
