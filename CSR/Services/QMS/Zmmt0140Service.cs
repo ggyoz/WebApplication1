@@ -145,7 +145,7 @@ namespace CSR.Services
             string bwart)
         {
             // MES_DOC 채번: MM4093 시퀀스의 다음 값을 먼저 조회한 뒤 그 값을 INSERT에 사용한다.
-            var newMesDoc = await _dbConnection.ExecuteScalarAsync<string>("SELECT TO_CHAR(MM4093.NEXTVAL) FROM DUAL");
+            var newMesDoc = await _dbConnection.ExecuteScalarAsync<string>("SELECT TO_CHAR(SEQ_MM4093.NEXTVAL) FROM DUAL");
 
             var insertSql = @"
                 INSERT INTO IF12.ZMMT0140 (
