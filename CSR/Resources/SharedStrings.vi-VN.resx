@@ -249,6 +249,8 @@
   <data name="CC83" xml:space="preserve"><value>Yêu cầu lại</value></data>
   <data name="CC84" xml:space="preserve"><value>Từ chối</value></data>
   <data name="CC85" xml:space="preserve"><value>Khác</value></data>
+  <data name="CC242" xml:space="preserve"><value>Authorization Grant</value></data>
+
   <data name="MyPageTitle" xml:space="preserve"><value>Chỉnh sửa thông tin cá nhân</value></data>
   <data name="Placeholder_PasswordChange" xml:space="preserve"><value>Nhập mật khẩu mới nếu muốn thay đổi</value></data>
   <data name="Help_PasswordChange" xml:space="preserve"><value>Nếu để trống mật khẩu sẽ không thay đổi.</value></data>

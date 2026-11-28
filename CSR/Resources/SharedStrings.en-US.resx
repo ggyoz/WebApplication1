@@ -276,6 +276,8 @@
   <data name="CC124" xml:space="preserve"><value>Process Improvement</value></data>
   <data name="CC141" xml:space="preserve"><value>WA(E-ACOUNTING)</value></data>
   <data name="CC161" xml:space="preserve"><value>M-BOM</value></data>
+  <data name="CC242" xml:space="preserve"><value>Authorization Grant</value></data>
+
 
   <!-- MyPage specific -->
   <data name="MyPageTitle" xml:space="preserve"><value>Edit My Info</value></data>

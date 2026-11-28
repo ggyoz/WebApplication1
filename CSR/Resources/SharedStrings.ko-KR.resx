@@ -279,6 +279,8 @@
   <data name="CC124" xml:space="preserve"><value>프로세스개선</value></data>
   <data name="CC141" xml:space="preserve"><value>WA(E-ACOUNTING)</value></data>
   <data name="CC161" xml:space="preserve"><value>M-BOM</value></data>
+  <data name="CC242" xml:space="preserve"><value>권한부여</value></data>
+
 
 
   <!-- MyPage specific -->
