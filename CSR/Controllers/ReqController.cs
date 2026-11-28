@@ -455,9 +455,10 @@ namespace CSR.Controllers
                 worksheet.Cell(currentRow, 14).Value = "완료예정일";
                 worksheet.Cell(currentRow, 15).Value = "진행상태";
                 worksheet.Cell(currentRow, 16).Value = "긴급도";
+                worksheet.Cell(currentRow, 17).Value = "공수";
 
                 // Header Styling
-                var headerRange = worksheet.Range(currentRow, 1, currentRow, 16);
+                var headerRange = worksheet.Range(currentRow, 1, currentRow, 17);
                 headerRange.Style.Font.Bold = true;
                 headerRange.Style.Fill.BackgroundColor = XLColor.LightGray;
                 headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
@@ -482,6 +483,7 @@ namespace CSR.Controllers
                     worksheet.Cell(currentRow, 14).Value = req.EXPECTDATE;
                     worksheet.Cell(currentRow, 15).Value = req.ProcStatusName;
                     worksheet.Cell(currentRow, 16).Value = req.PriorityName;
+                    worksheet.Cell(currentRow, 17).Value = req.MAN_DAY;
                 }
 
                 worksheet.Columns().AdjustToContents();

@@ -27,6 +27,11 @@ namespace CSR.Controllers
             return View();
         }
 
+        public IActionResult UIGuide()
+        {
+            return View();
+        }
+
         public IActionResult FileUploadTest()
         {
             return View();
